@@ -56,7 +56,7 @@ Cabut earphone setelah Task 1 selesai. Kalau earphone masih tercolok, Chrome bis
 
 ## Topik Task 2
 
-Peserta memilih satu topik dari daftar ini. Peserta membaca ringkasan kata kunci topik itu di iPad sekitar 2–3 menit, lalu iPad ditutup, dan peserta menjelaskan dengan kata-kata sendiri. Pertanyaannya diambil dari kisi-kisi UTS. Slide dosen disalin ke laptop tim sebelum sesi.
+Peserta memilih satu topik dari daftar ini. Peserta membaca catatan topik itu di iPad sekitar 3 menit, lalu iPad ditutup, dan peserta menjelaskan dengan kata-kata sendiri. Pertanyaannya diambil dari kisi-kisi UTS. Slide dosen disalin ke laptop tim sebelum sesi.
 
 | No | Topik | Mata kuliah | Pertanyaan | Materi untuk diunggah |
 | --- | --- | --- | --- | --- |
@@ -71,9 +71,11 @@ Cadangan untuk peserta keenam dan seterusnya:
 - wav2vec 2.0 dan eksperimen ASR (Speech Recognition, kisi soal 3), dengan materi `Fondation Model and SpeechBrain Training.pptx`.
 - System bus dan siklus instruksi (Sistem Operasi), tanpa slide.
 
-## Ringkasan kata kunci Task 2
+## Catatan Task 2
 
-Ringkasan hanya berisi kata kunci, bukan kalimat, supaya peserta menyusun kalimatnya sendiri. Kalau berupa kalimat, peserta cenderung membacanya, dan Set B berubah menjadi bacaan.
+Peserta belum tentu menguasai topiknya, jadi daftar kata kunci saja tidak cukup. Di iPad, setiap topik punya catatan singkat: satu kalimat inti, penjelasan per poin, dan satu contoh. Catatan ini bisa dibaca dalam sekitar 3 menit. Isinya ada di tab "iPad: Ringkasan Set B" pada dokumen panduan (https://claude.ai/artifact/NdYdpi3PzzdX7X31A3RTvD).
+
+Catatan ditutup saat peserta menjelaskan, jadi ucapannya tetap spontan, bukan bacaan. Daftar di bawah ini adalah poin yang dibahas setiap catatan.
 
 **1. HMM dan Viterbi**
 
