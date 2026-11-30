@@ -1,6 +1,7 @@
 import pytest
 
-from metrics import accuracy, latency
+import metrics
+from metrics import accuracy, latency, reference
 
 
 def test_accuracy_splits_errors_by_token_type():
@@ -12,6 +13,21 @@ def test_accuracy_splits_errors_by_token_type():
     assert (acc["term_words"], acc["term_errors"]) == (3, 1)
     assert (acc["other_words"], acc["other_errors"]) == (4, 0)
     assert (acc["term_hits"], acc["term_total"]) == (1, 2)
+
+
+def test_reference_prefers_the_recording_own_files(tmp_path, monkeypatch):
+    data, naskah = tmp_path / "data", tmp_path / "naskah"
+    data.mkdir()
+    naskah.mkdir()
+    (naskah / "hmm.txt").write_text("naskah hmm", encoding="utf-8")
+    (naskah / "hmm.terms.txt").write_text("viterbi\n", encoding="utf-8")
+    monkeypatch.setattr(metrics, "DATA", data)
+    monkeypatch.setattr(metrics, "NASKAH", naskah)
+    assert reference("A_p01_hmm_laptop_lab", {"topik": "hmm"}) == ("naskah hmm", ["viterbi"])
+    # Set B: transkrip manual dan istilah yang diucapkan di rekaman itu menggantikan milik naskah.
+    (data / "B_p01_hmm_laptop_lab_1.ref.txt").write_text("ucapan peserta", encoding="utf-8")
+    (data / "B_p01_hmm_laptop_lab_1.terms.txt").write_text("HMM\ntrellis\n", encoding="utf-8")
+    assert reference("B_p01_hmm_laptop_lab_1", {"topik": "hmm"}) == ("ucapan peserta", ["HMM", "trellis"])
 
 
 def test_empty_hypothesis_counts_every_word_as_error():
