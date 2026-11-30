@@ -130,7 +130,7 @@ dropout,Dropout,,explained_incorrect,"dijelaskan tanpa menyebut nama, bilang neu
 
 Draf berisi nama dan alias konsep. Tambahkan semua istilah teknis lain yang diucapkan di transkrip referensi. Istilah yang tidak pernah diucapkan tidak memengaruhi term recall, jadi boleh dibiarkan. Satu istilah per baris, huruf kecil kecuali singkatan seperti HMM, tanpa akhiran "-nya". Formatnya sama dengan `eval/naskah/backpropagation.terms.txt`. Daftar ini dipakai untuk term recall di F.
 
-`eval/metrics.py` saat ini hanya membaca daftar istilah dari `eval/naskah/<topik>.terms.txt`. Pembacaan `<file_id>.terms.txt` ditambahkan saat skrip F dibuat.
+`eval/metrics.py` memakai `<file_id>.terms.txt` kalau file itu ada. Kalau tidak ada, metrik memakai `eval/naskah/<topik>.terms.txt`.
 
 ## Cara anotasi dipakai
 
@@ -142,3 +142,5 @@ Draf berisi nama dan alias konsep. Tambahkan semua istilah teknis lain yang diuc
 | Precision dan recall jeda | Label `jeda` dibanding `long_pause` di pesan `fluency` |
 | Precision dan recall filler | Label filler dibanding `filler_count` di pesan `fluency` |
 | WER, CER, term recall | `.ref.txt` dan `.terms.txt` dibanding transkrip hasil replay |
+
+`eval/e7.py <run>` menghitung precision dan recall checklist, *detection delay*, serta precision dan recall jeda dari log replay, lalu menulisnya ke `eval/results/e7.csv`. Precision dan recall filler belum punya skrip.

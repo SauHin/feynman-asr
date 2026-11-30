@@ -42,13 +42,15 @@ def load_metadata() -> dict[str, dict]:
 
 
 def reference(file_id: str, meta: dict) -> tuple[str, list[str]]:
-    """Reference dan daftar istilah. Set A memakai naskah, kecuali ada eval/data/<file_id>.ref.txt
-    (naskah yang dikoreksi karena pembaca menyimpang, atau transkrip manual Set B)."""
+    """Reference dan daftar istilah. Set A memakai naskah dan daftar istilahnya, kecuali ada file milik rekaman itu
+    di eval/data/: <file_id>.ref.txt (naskah yang dikoreksi karena pembaca menyimpang, atau transkrip manual Set B)
+    dan <file_id>.terms.txt (istilah yang diucapkan di rekaman Set B)."""
     own = DATA / f"{file_id}.ref.txt"
     src = own if own.exists() else NASKAH / f"{meta['topik']}.txt"
     if not src.exists():
         raise FileNotFoundError(f"reference {file_id} tidak ada: {own.name} atau naskah/{meta['topik']}.txt")
-    terms = NASKAH / f"{meta['topik']}.terms.txt"
+    own_terms = DATA / f"{file_id}.terms.txt"
+    terms = own_terms if own_terms.exists() else NASKAH / f"{meta['topik']}.terms.txt"
     term_list = [t for t in terms.read_text(encoding="utf-8").splitlines() if t.strip()] if terms.exists() else []
     return src.read_text(encoding="utf-8"), term_list
 
@@ -176,16 +178,16 @@ def evaluate_run(run: str) -> None:
                   " jadi angka latency run ini tidak sah.")
 
 
-def write_rows(run: str, rows: list[dict]) -> None:
-    """Baris lama dengan run dan file yang sama diganti, supaya results.csv tetap satu baris per file x run."""
-    RESULTS.parent.mkdir(parents=True, exist_ok=True)
+def write_rows(run: str, rows: list[dict], path: Path = RESULTS, columns: list[str] = COLUMNS) -> None:
+    """Baris lama dengan run dan file yang sama diganti, supaya file hasil tetap satu baris per file x run."""
+    path.parent.mkdir(parents=True, exist_ok=True)
     old = []
-    if RESULTS.exists():
-        with open(RESULTS, encoding="utf-8", newline="") as f:
+    if path.exists():
+        with open(path, encoding="utf-8", newline="") as f:
             done = {(r["run"], r["file_id"]) for r in rows}
             old = [r for r in csv.DictReader(f) if (r["run"], r["file_id"]) not in done]
-    with open(RESULTS, "w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=COLUMNS)
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=columns)
         writer.writeheader()
         writer.writerows(old + rows)
 
