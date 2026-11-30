@@ -243,12 +243,12 @@ Jawaban Q1–Q7 inilah yang nanti digabungkan dengan hasil user testing di bab D
 
 ### 8.2 Alur evaluasi
 
-Data dikumpulkan dua kali saja (sesi perpustakaan dan sesi user testing); semua eksperimen setelahnya hanya menjalankan ulang rekaman yang sama dengan konfigurasi berbeda.
+Data dikumpulkan dalam satu jenis sesi saja, yaitu sesi user testing. Task 1 menghasilkan Set A, dan Task 2 serta Task 3 menghasilkan Set B. Semua eksperimen setelahnya hanya menjalankan ulang rekaman yang sama dengan konfigurasi berbeda.
 
 ```mermaid
 flowchart TD
-  S1[Sesi perpustakaan] --> A[Set A: naskah, multi-mic]
-  S2[Sesi user testing + pilot] --> B[Set B: penjelasan spontan]
+  S1[Sesi user testing, Task 1 + rekaman tim] --> A[Set A: naskah, multi-mic]
+  S2[Sesi user testing, Task 2 dan 3 + pilot] --> B[Set B: penjelasan dari ringkasan poin]
   A --> RP[Replay 1x ke pipeline streaming dengan konfigurasi X]
   B --> RP
   RP --> LG[Log per run: transkrip, timestamp kata, latency, status checklist]
@@ -272,12 +272,14 @@ Ada dua jenis rekaman evaluasi dengan peran berbeda: Set A untuk membandingkan k
 
 |  | Set A — naskah | Set B — spontan |
 | --- | --- | --- |
-| Isi | Kalimat penjelasan CS dibacakan, 1–2 menit per orang per naskah | Penjelasan bebas 2–4 menit per topik |
-| Kapan | Sesi perpustakaan (bisa ditambah Task 1 user testing) | Task 2 user testing + rekaman pilot |
+| Isi | Kalimat penjelasan CS dibacakan dari iPad, 1–2 menit per orang per naskah | Penjelasan 2–4 menit dengan kata sendiri, setelah membaca ringkasan kata kunci 2–3 menit. Ringkasan ditutup saat menjelaskan |
+| Kapan | Task 1 user testing, ditambah rekaman tim (dilaporkan terpisah) | Task 2 dan Task 3 user testing + rekaman pilot |
 | Mic | Serentak di mic laptop dan earphone (clip-on bila ada) | Mic laptop (earphone opsional) |
 | Label | Teks naskah, dikoreksi bila pembaca menyimpang | Transkrip verbatim manual + anotasi konsep, jeda, filler |
 | Dipakai di | E1–E3, E5, E6, E8 | F, E2 (checklist), E7, E8 |
-| Target ukuran | 6–8 pembicara × 2 naskah | 5–8 rekaman |
+| Target ukuran | 5–8 peserta × 2 naskah, ditambah tim × 5 naskah | 5–8 rekaman |
+
+**Set B memakai ringkasan poin** (keputusan 30 November 2026), supaya peserta tidak perlu belajar dulu sebelum sesi. Ringkasan hanya berisi kata kunci, jadi kalimatnya tetap disusun peserta sendiri. Batasannya dicatat di laporan: penjelasan dengan panduan kemungkinan membuat recall checklist lebih tinggi daripada penjelasan bebas. Ringkasannya ada di `docs/user-testing/naskah-dan-topik.md`.
 
 **Peran A vs B.** Set A untuk **perbandingan relatif** antar konfigurasi karena kondisinya terkontrol dan labelnya gratis. Set B memberi **angka akurasi utama** di laporan dan memverifikasi bahwa urutan konfigurasi terbaik dari A tetap sama di bicara spontan. WER di A diperkirakan lebih rendah daripada B; selisihnya dilaporkan sebagai temuan.
 
@@ -297,10 +299,7 @@ Ada dua jenis rekaman evaluasi dengan peran berbeda: Set A untuk membandingkan k
 2. Tandai filler vokal (misalnya `<eee>`) dan jeda di atas 1,5 detik dengan timestamp (label track Audacity cukup).
 3. Untuk setiap konsep di daftar konsep, catat detik saat konsep pertama kali disebut. Ini kunci jawaban untuk checklist. Catat juga apakah konsep itu dijelaskan, untuk mengecek cakupan versi Gemini.
 
-**Sesi rekaman di perpustakaan kampus:**
-
-- Rekam semua pembicara di sudut atau ruang diskusi paling tenang.
-- Minta izin pengelola atau pakai ruang diskusi; semua pembicara mengisi formulir consent sebelum direkam.
+**Tempat sesi:** ruang diskusi atau sudut paling tenang. Semua pembicara mengisi formulir consent sebelum direkam. Sesi perpustakaan terpisah untuk Set A dibatalkan pada 30 November 2026, karena Set A sudah direkam di Task 1.
 
 **Aturan rekaman untuk semua set:** WAV mono (rekam 48 kHz lalu turunkan ke 16 kHz, atau langsung 16 kHz); noise suppression, echo cancellation, dan auto gain OS/browser dimatikan; posisi mic dicatat.
 
@@ -473,9 +472,9 @@ Peneliti hanya menyampaikan tugas, misalnya "jelaskan satu topik dari mata kulia
 
 1. **Informed consent** (tertulis): audio direkam untuk evaluasi, transkrip dikirim ke Gemini free tier yang dapat dipakai Google untuk meningkatkan produknya, data dipakai hanya untuk tugas kuliah, dan peserta boleh berhenti kapan saja.
 2. **Pre-questionnaire** singkat: pengalaman belajar dan tingkat percaya diri terhadap topik (skala 1–5).
-3. **Task 1:** bacakan naskah pendek 1–2 menit (menghasilkan data set A).
-4. **Task 2:** pilih satu topik dari mata kuliah yang sedang diambil, upload materinya, tinjau daftar konsep, lalu jelaskan 2–4 menit.
-5. **Task 3:** baca feedback, lalu jelaskan ulang topik yang sama.
+3. **Task 1:** bacakan dua naskah dari iPad, masing-masing 1–2 menit, direkam dengan mic laptop dan earphone sekaligus (menghasilkan Set A). Setelah itu earphone dicabut.
+4. **Task 2:** pilih satu topik dari daftar topik UTS, baca ringkasan kata kuncinya di iPad 2–3 menit, lalu tutup iPad. Upload slidenya, tinjau daftar konsep, lalu jelaskan 2–4 menit dengan kata sendiri.
+5. **Task 3:** baca feedback dan ringkasan lagi, tutup iPad, lalu jelaskan ulang topik yang sama.
 6. **Observasi** selama task: kebingungan UI, apakah peserta bisa memulai sesi dari panduan saja tanpa bertanya, apakah peserta melihat layar saat bicara, reaksi terhadap checklist, dan error yang terlihat. Catat dengan lembar observasi terstruktur.
 7. **Post-questionnaire** dan wawancara singkat 5–10 menit.
 

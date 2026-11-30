@@ -1,6 +1,6 @@
 # Panduan sesi, lembar observasi, dan wawancara
 
-Draf untuk peneliti. Dasarnya PLAN 9. Satu sesi per peserta, sekitar 40 menit.
+Draf untuk peneliti. Dasarnya PLAN 9. Satu sesi per peserta, sekitar 45 menit (perkiraan). Sesi ini menghasilkan Set A dan Set B sekaligus.
 
 ## Syarat peserta
 
@@ -14,9 +14,9 @@ Draf untuk peneliti. Dasarnya PLAN 9. Satu sesi per peserta, sekitar 40 menit.
 - [ ] Chrome membuka http://localhost:5173 di tab baru. Tab peserta sebelumnya sudah ditutup.
 - [ ] Mic laptop dipakai, dan pemrosesan suara Windows (*noise suppression*, *echo cancellation*) mati (PLAN 8.3).
 - [ ] Sisa kuota harian Gemini cukup. Satu peserta memakai sekitar 3 panggilan: 1 ekstraksi konsep dan 2 feedback. Tombol coba lagi menambah panggilan. Batas harian: [perlu data].
-- [ ] Naskah Task 1 sudah dicetak dari `eval/naskah/<topik>.txt`, sesuai pembagian di [naskah-dan-topik.md](naskah-dan-topik.md).
+- [ ] iPad terisi daya dan membuka dua naskah Task 1 peserta ini, sesuai pembagian di [naskah-dan-topik.md](naskah-dan-topik.md), serta ringkasan kata kunci Task 2.
 - [ ] Daftar topik Task 2 dan slide dosennya sudah ada di laptop.
-- [ ] `eval/record_mics.py` siap merekam Task 1 dengan mic laptop saja (lihat [naskah-dan-topik.md](naskah-dan-topik.md)).
+- [ ] Earphone tercolok, dan `eval/record_mics.py --list` sudah dicek untuk nomor mic laptop dan earphone.
 - [ ] Formulir consent tercetak, dan link Google Forms pre dan post siap.
 
 ## Alur sesi
@@ -25,9 +25,9 @@ Draf untuk peneliti. Dasarnya PLAN 9. Satu sesi per peserta, sekitar 40 menit.
 | --- | --- | --- |
 | Consent | 5 menit | Peserta membaca dan menandatangani formulir. Peneliti memberi kode peserta |
 | Pre-questionnaire | 3 menit | Google Forms |
-| Task 1 | 3 menit | Peserta membaca naskah dengan suara keras. Peneliti merekam dengan `eval/record_mics.py`, di luar aplikasi |
-| Task 2 | 10–12 menit | Setup topik, menjelaskan 2–4 menit, membaca feedback |
-| Task 3 | 6–8 menit | Menjelaskan topik yang sama sekali lagi |
+| Task 1 | 6 menit | Peserta membaca dua naskah dari iPad. Peneliti merekam dengan `eval/record_mics.py`, mic laptop dan earphone sekaligus, di luar aplikasi. Setelah itu earphone dicabut |
+| Task 2 | 12–15 menit | Memilih topik, membaca ringkasan kata kunci 2–3 menit, menutup iPad, setup topik, menjelaskan 2–4 menit, membaca feedback |
+| Task 3 | 6–8 menit | Membaca ringkasan lagi, menutup iPad, lalu menjelaskan topik yang sama sekali lagi |
 | Post-questionnaire | 5 menit | Google Forms |
 | Wawancara | 5–10 menit | Pertanyaan di bagian akhir dokumen ini |
 
@@ -38,8 +38,10 @@ Task 1 direkam di luar aplikasi, supaya Task 2 menjadi kontak pertama peserta de
 Sampaikan tugas dengan kalimat yang sama untuk semua peserta:
 
 - Task 1: "Tolong bacakan naskah ini dengan suara keras, dengan kecepatan biasa."
-- Task 2: "Pilih satu topik dari daftar ini. Pakai aplikasi ini untuk latihan menjelaskannya selama 2–4 menit. Slide materinya boleh diunggah."
-- Task 3: "Baca feedback-nya, lalu jelaskan topik yang sama sekali lagi."
+- Task 2: "Pilih satu topik dari daftar ini, lalu baca ringkasannya. Setelah iPad ditutup, pakai aplikasi ini untuk latihan menjelaskannya selama 2–4 menit dengan kata-katamu sendiri. Slide materinya boleh diunggah."
+- Task 3: "Baca feedback-nya dan ringkasannya lagi. Setelah iPad ditutup, jelaskan topik yang sama sekali lagi."
+
+iPad ditutup selama peserta menjelaskan. Peserta melihat checklist di aplikasi, bukan ringkasan, dan ucapannya tetap spontan.
 
 Selama task:
 
