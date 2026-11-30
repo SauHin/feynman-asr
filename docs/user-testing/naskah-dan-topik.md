@@ -4,7 +4,7 @@ Semua topik diambil dari kisi-kisi UTS Speech Recognition dan Deep Learning di r
 
 ## Naskah Set A
 
-Naskah ini dibaca di sesi rekaman Set A dan di Task 1 user testing. Isinya ada di `eval/naskah/<topik>.txt`, dan daftar istilahnya di `eval/naskah/<topik>.terms.txt`.
+Set A direkam di Task 1 user testing, jadi tidak ada sesi rekaman terpisah. Naskah ditampilkan lengkap di iPad, satu naskah per layar. Isinya ada di `eval/naskah/<topik>.txt`, dan daftar istilahnya di `eval/naskah/<topik>.terms.txt`.
 
 | Topik | Mata kuliah | Kata | Istilah |
 | --- | --- | --- | --- |
@@ -16,22 +16,47 @@ Naskah ini dibaca di sesi rekaman Set A dan di Task 1 user testing. Isinya ada d
 
 Empat naskah pertama disusun dengan bantuan AI dari catatan kisi-kisi. Sebelum dicetak, satu anggota tim membaca setiap naskah dengan suara keras. Isi yang salah dan kata yang sulit diucapkan diperbaiki saat itu juga.
 
-Di sesi rekaman, setiap pembicara membaca dua naskah:
+Di Task 1, setiap peserta membaca dua naskah, direkam dengan mic laptop dan earphone sekaligus:
 
-| Pembicara | Naskah |
+| Peserta | Naskah |
 | --- | --- |
-| 1 | `asr-pipeline`, `gan` |
-| 2 | `word-error-rate`, `cpu-scheduling` |
-| 3 | `backpropagation`, `asr-pipeline` |
-| 4 | `gan`, `word-error-rate` |
-| 5 | `cpu-scheduling`, `backpropagation` |
-| 6–8 | Ulangi urutan pembicara 1–3 |
+| P1 | `asr-pipeline`, `gan` |
+| P2 | `word-error-rate`, `cpu-scheduling` |
+| P3 | `backpropagation`, `asr-pipeline` |
+| P4 | `gan`, `word-error-rate` |
+| P5 | `cpu-scheduling`, `backpropagation` |
+| P6–P8 | Ulangi urutan P1–P3 |
 
-Di Task 1 user testing, peserta P1 sampai P5 membaca satu naskah sesuai urutan tabel pertama. P1 membaca `asr-pipeline`, P2 membaca `word-error-rate`, dan seterusnya.
+Anggota tim juga merekam kelima naskah dengan dua mic, supaya data Set A cukup tanpa menambah tugas peserta. Hasil mereka dilaporkan terpisah (PLAN 8.8).
+
+## Cara merekam
+
+Semua naskah direkam dengan `eval/record_mics.py`. Skrip ini merekam beberapa mic sekaligus, lalu menyimpan satu file WAV 16 kHz mono per mic di `eval/data/`. Rekaman yang sudah ada tidak pernah ditimpa.
+
+1. Colok earphone, lalu matikan Audio enhancements untuk kedua mic (Settings > System > Sound > pilih mic).
+2. Lihat nomor setiap mic:
+
+   ```powershell
+   .\backend\.venv\Scripts\python.exe eval\record_mics.py --list
+   ```
+
+3. Rekam dengan nomor dari langkah 2:
+
+   ```powershell
+   .\backend\.venv\Scripts\python.exe eval\record_mics.py --speaker p01 --topik gan --lokasi lab --mic laptop=1 --mic earphone=3
+   ```
+
+4. Pembicara diam sekitar 1 detik, lalu membaca naskah. Tekan Enter setelah selesai.
+5. Kalau output menulis `PERIKSA`, dengarkan file itu. Kalau rekamannya rusak, hapus file-nya, lalu rekam ulang.
+6. Salin baris yang dicetak ke `eval/data/metadata.csv`, lalu isi kolom kondisi dan consent.
+
+Pakai earphone yang sama untuk semua pembicara, dan catat apakah earphone itu berkabel atau Bluetooth. Mic Bluetooth merekam dengan kualitas lebih rendah, dan hal itu memengaruhi hasil E3.
+
+Cabut earphone setelah Task 1 selesai. Kalau earphone masih tercolok, Chrome bisa memakai mic earphone di Task 2.
 
 ## Topik Task 2
 
-Peserta memilih satu topik dari daftar ini, lalu menjelaskannya tanpa naskah. Pertanyaannya diambil dari kisi-kisi UTS. Slide dosen disalin ke laptop tim sebelum sesi.
+Peserta memilih satu topik dari daftar ini. Peserta membaca ringkasan kata kunci topik itu di iPad sekitar 2–3 menit, lalu iPad ditutup, dan peserta menjelaskan dengan kata-kata sendiri. Pertanyaannya diambil dari kisi-kisi UTS. Slide dosen disalin ke laptop tim sebelum sesi.
 
 | No | Topik | Mata kuliah | Pertanyaan | Materi untuk diunggah |
 | --- | --- | --- | --- | --- |
@@ -46,8 +71,78 @@ Cadangan untuk peserta keenam dan seterusnya:
 - wav2vec 2.0 dan eksperimen ASR (Speech Recognition, kisi soal 3), dengan materi `Fondation Model and SpeechBrain Training.pptx`.
 - System bus dan siklus instruksi (Sistem Operasi), tanpa slide.
 
+## Ringkasan kata kunci Task 2
+
+Ringkasan hanya berisi kata kunci, bukan kalimat, supaya peserta menyusun kalimatnya sendiri. Kalau berupa kalimat, peserta cenderung membacanya, dan Set B berubah menjadi bacaan.
+
+**1. HMM dan Viterbi**
+
+- Markov chain: state terlihat, transition probability
+- HMM: state tersembunyi, yang terlihat hanya observation
+- Komponen: transition probability, observation likelihood, state awal
+- Peluang satu path: P(O, Q)
+- Decoding: urutan state paling mungkin
+- Viterbi: dynamic programming, trellis, ambil maksimum tiap langkah
+- Backtrace dari akhir ke awal
+- HMM untuk speech: phone, 3 subphone, self-loop
+
+**2. Phonetics dan spectrogram**
+
+- Phone, IPA, ARPAbet
+- Produksi suara: paru-paru, pita suara, saluran vokal
+- Voiced dan voiceless
+- Place dan manner of articulation
+- Vokal: posisi lidah
+- Prosody: intonasi, tekanan
+- Fundamental frequency (F0) dan pitch
+- Source-filter model, formant
+- Spectrogram: waktu, frekuensi, energi
+
+**3. Autoencoder dan deteksi anomali**
+
+- Tanpa label: input direkonstruksi sendiri
+- Encoder, latent space (bottleneck), decoder
+- Reconstruction loss (MSE)
+- Jenis: vanilla, denoising, sparse, VAE
+- Deteksi anomali: latih dengan data normal saja
+- Error rekonstruksi tinggi berarti anomali
+- Threshold dari error data normal
+
+**4. MLP untuk regression dan classification**
+
+- Hidden layer sama, output layer berbeda
+- Regression: satu neuron linear, MSE atau MAE
+- MSE dan MAE: pengaruh outlier
+- Binary classification: satu neuron sigmoid, binary cross entropy
+- Multiclass: softmax, cross entropy
+
+**5. Process, PCB, dan context switch**
+
+- Process: program yang sedang berjalan
+- Status: new, ready, running, waiting, terminated
+- PCB: program counter, register, status, info memory
+- Context switch: simpan register ke PCB lama, muat PCB baru
+- Pemicu: interrupt, time quantum habis, menunggu I/O
+- Overhead: CPU tidak mengerjakan pekerjaan user
+
+**Cadangan: wav2vec 2.0**
+
+- Self-supervised: audio tanpa label
+- CNN feature encoder, transformer
+- Masking dan contrastive loss, quantization
+- Fine-tuning dengan CTC
+- HuBERT dan XLS-R
+
+**Cadangan: system bus dan siklus instruksi**
+
+- CPU, main memory, I/O module
+- Data bus, address bus, control bus
+- Register: PC, IR, MAR, MBR, AC
+- Siklus fetch dan execute
+
 ## Aturan
 
+- iPad hanya dibuka sebelum peserta menekan Mulai. Saat menjelaskan, iPad ditutup, supaya peserta melihat checklist di aplikasi, dan ucapannya tetap spontan. Sebelum Task 3, ringkasan boleh dibuka lagi.
 - Topik Task 2 harus berbeda dari naskah Task 1 peserta yang sama. Kalau sama, penjelasan spontannya ikut meniru naskah. Kedua daftar di atas tidak punya topik yang sama, jadi aturan ini otomatis terpenuhi.
 - Untuk topik 4, hanya slide 9–19 yang diunggah. Pada uji 24 November 2026, rentang 5–24 membuat Gemini menggabungkan MSE dan MAE ke dalam satu konsep "Loss Function", padahal kisi-kisi menanyakan keduanya. Dengan slide 9–19, MSE dan MAE muncul sebagai konsep sendiri. Rentang ini juga tidak memuat slide 25–29 tentang precision dan recall, yang termasuk topik Set T.
 - Topik 5 tidak punya slide dosen, jadi daftar konsepnya dibuat Gemini tanpa materi. Layar setup menandai hal ini.
