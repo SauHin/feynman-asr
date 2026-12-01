@@ -293,11 +293,12 @@ Ada dua jenis rekaman evaluasi dengan peran berbeda: Set A untuk membandingkan k
 
 **Sumber audio Set B.** Aplikasi menyimpan setiap sesi mic di `eval/data/sesi/` selama `config.SESSION_SAVE` menyala. Satu sesi menjadi tiga file: audio yang diterima server (WAV 16 kHz mono), log semua pesan server beserta waktunya, dan catatan setiap permintaan feedback Gemini. Audionya sama persis dengan yang diproses saat sesi, jadi bisa langsung diputar ulang dengan `eval/replay.py`. Untuk Set B, salin WAV sesi dengan nama `B_<speaker>_<topik>_<mic>_<lokasi>.wav`, lalu daftarkan di `metadata.csv`. Log dan catatan feedback dipakai untuk analisis user testing (bagian 9).
 
-**Melabeli Set B:**
+**Mengecek label Set A dan Set B** (2 Desember 2026, panduan di `docs/user-testing/cek-rekaman.md`). Caranya sama dengan cek data fine-tune: rekaman dipotong pendek, lalu setiap potongan didengar dan teksnya dikoreksi di CSV. `eval/cek_rekaman.py` membuat draf dengan Whisper large-v3 tanpa hotwords, menolak merakit label selama masih ada potongan yang belum didengar, lalu menulis file label untuk `eval/metrics.py` dan `eval/e7.py`.
 
-1. Buat draf transkrip dengan Whisper large-v3 (`eval/draft_labels.py`, yang juga membuat draf label jeda, filler, dan konsep), lalu koreksi manual kata per kata sambil mendengarkan. Catat penggunaan draf ini di AI Usage Log, dan waspadai bias ikut menerima kesalahan draf.
-2. Tandai filler vokal (misalnya `<eee>`) dan jeda di atas 1,5 detik dengan timestamp (label track Audacity cukup).
-3. Untuk setiap konsep di daftar konsep, catat detik saat konsep pertama kali disebut. Ini kunci jawaban untuk checklist. Catat juga apakah konsep itu dijelaskan, untuk mengecek cakupan versi Gemini.
+1. Set A: teks awal adalah naskah. Hanya rekaman earphone yang dicek, dan hasilnya dipakai untuk semua mic pada bacaan yang sama.
+2. Set B: teks awal adalah draf ASR, dan semua potongan harus dikoreksi. Task 2 dan Task 3 sama-sama dilabeli.
+3. Status konsep Set B diisi peneliti tanpa melihat feedback Gemini atau checklist sesi lebih dulu. Waktu sebutan pertama dihitung skrip dari transkrip yang sudah dikoreksi. Daftar istilah diusulkan Claude dari transkrip itu, lalu dicek manusia. Keduanya dicatat di AI Usage Log.
+4. Label jeda dan filler tidak dibuat. Validasi jeda dan filler dihapus dari E7, dan deteksi filler di aplikasi dihapus setelah user testing selesai.
 
 **Tempat sesi:** ruang diskusi atau sudut paling tenang. Semua pembicara mengisi formulir consent sebelum direkam. Sesi perpustakaan terpisah untuk Set A dibatalkan pada 30 November 2026, karena Set A sudah direkam di Task 1.
 
@@ -326,7 +327,6 @@ WER = \frac{S + D + I}{N}
 | VRAM puncak | Memori GPU maksimum selama run | Tidak | E1 |
 | Precision/recall checklist | Status "dibahas" dibanding anotasi manual | Anotasi konsep | E2, E7 |
 | Detection delay | Saat konsep pertama kali disebut sampai checklist menyala | Anotasi konsep | E7 |
-| Precision/recall jeda dan filler | Deteksi heuristik dibanding anotasi manual | Anotasi jeda/filler | E7 |
 
 **Aturan agregasi:**
 
@@ -349,7 +349,7 @@ Setiap eksperimen mengubah tepat satu variabel dari konfigurasi baseline, lalu h
 | E3 | Q5 | A, semua mic (serentak) | Laptop, earphone, clip-on bila ada | Konfigurasi final E1–E2 | WER, CER, term recall | Tabel per mic | Wajib |
 | E5 | Q3 | A, mic laptop | Bahasa `id`, `en`, auto-detect | Konfigurasi final | WER, WER per jenis token | Tabel per setelan bahasa | Bila sempat |
 | E6 | Q2 | A, mic laptop | Interval 0,5 / 1 / 2 detik | Konfigurasi final | Latency, RTF, WER | Grafik latency vs WER | Opsional |
-| E7 | Q6 | B beranotasi | Tidak ada (validasi fitur) | Konfigurasi final | P/R checklist, detection delay, P/R jeda dan filler | Tabel validasi fitur | Wajib (checklist), bila sempat (jeda/filler) |
+| E7 | Q6 | B beranotasi | Tidak ada (validasi fitur) | Konfigurasi final | P/R checklist, detection delay | Tabel validasi fitur | Wajib |
 | E8 | Q7 | A dan B, mic laptop | `large-v3-turbo` vs `turbo-ft`, masing-masing tanpa dan dengan hotwords (2×2) | Konfigurasi E1 lainnya | WER, term recall, WER per jenis token, latency, RTF | Tabel 2×2 + grafik WER validasi per epoch dari log training | Wajib |
 | F | Q1, Q4 | B | Baseline vs konfigurasi final | Mic laptop | WER, CER, term recall, WER per jenis token, latency | Tabel angka utama laporan | Wajib |
 
@@ -399,7 +399,7 @@ Eksperimen menghasilkan tiga lapis output: file mentah yang bisa diaudit, satu t
 | G1 | Scatter WER vs latency per model (trade-off) | E1 |
 | T2 | Tanpa vs dengan hotwords: term recall, WER, recall checklist | E2 |
 | T3 | Akurasi per jenis mic | E3 |
-| T4 | Validasi fitur: P/R checklist, detection delay, P/R jeda dan filler | E7 |
+| T4 | Validasi fitur: P/R checklist dan detection delay | E7 |
 | T5 | Angka utama: baseline vs final di Set B, termasuk WER istilah Inggris vs bahasa Indonesia | F |
 | G3 | Distribusi latency konfigurasi final | F |
 | T6 | Contoh error dan kategori, plus grafik frekuensi kategori | 8.6 |
