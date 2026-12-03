@@ -60,6 +60,10 @@ Tidak ada status `buang`. Rekaman dievaluasi utuh, jadi setiap potongan harus pu
 - Tulis persis yang diucapkan, termasuk kalimat yang diulang atau tidak selesai.
 - Tulis filler leksikal seperti "jadi", "nah", "kayak", dan "gitu", karena kata ini ikut dihitung.
 - Jangan tulis suara ragu seperti "eee" atau "emm".
+- Kata tidak baku ditulis sesuai ucapan, misalnya "kek" dan "dapet". Jangan dibakukan menjadi "kayak" atau "dapat".
+- Kalau peserta salah ucap lalu mengoreksi, tulis keduanya. Contoh: "25 detik eh milidetik". "eh" boleh ditulis atau tidak, karena `eval/normalize.py` membuangnya.
+- Angka ditulis dengan digit, misalnya "25", bukan "dua puluh lima". Whisper biasanya menulis digit, dan normalisasi tidak menyamakan digit dengan kata.
+- Satuan ditulis dalam bentuk baku, misalnya "milidetik", bukan "mili detik".
 - Istilah Inggris ditulis dengan ejaan Inggris yang benar. Contoh: "weight-nya", bukan "wetnya".
 - Singkatan ditulis dengan huruf besar, misalnya HMM, PCB, dan MSE.
 - Kalau `text` berisi koma, teksnya ada di dalam tanda kutip `"..."`. Jangan hapus tanda kutipnya.
@@ -118,6 +122,8 @@ backend/.venv/Scripts/python.exe eval/cek_rekaman.py rakit
 | `<file_id>.ref.txt` | Gabungan `text` semua potongan. Set A ditulis untuk semua mic | `eval/metrics.py` (WER, term recall) |
 | `<file_id>.terms.txt` | `terms.txt` (Set B) | `eval/metrics.py` (term recall) |
 | `<file_id>.concepts.csv` | `konsep.csv` dan waktu sebutan pertama (Set B) | `eval/e7.py` |
+
+Sebelum menghitung WER, cari pasangan kata tidak baku yang sering muncul, misalnya `kek` dan `kayak`. Tambahkan pasangan itu ke `VARIANTS` di `eval/normalize.py`, supaya bentuk baku dari Whisper tidak dihitung salah.
 
 `rakit` melewati rekaman yang masih punya potongan berstatus selain `ok`. `.concepts.csv` baru ditulis setelah semua status konsep terisi. `rakit` boleh dijalankan berkali-kali. Setiap kali, file label ditulis ulang dari folder cek.
 
