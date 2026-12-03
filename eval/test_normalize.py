@@ -7,6 +7,22 @@ def test_spelling_variants_become_equal():
     assert normalize("Back propagation pakai data set") == ["backpropagation", "pakai", "dataset"]
 
 
+def test_number_words_become_digits():
+    assert normalize("frame dua puluh lima milidetik, tiap sepuluh") == ["frame", "25", "milidetik", "tiap", "10"]
+    assert normalize("dua belas koefisien, tiga puluh sembilan angka") == ["12", "koefisien", "39", "angka"]
+    assert normalize("dikali seratus persen") == normalize("dikali 100%")
+    assert normalize("empat puluh tiga persen") == normalize("43 %")
+    assert normalize("seribu dua ratus lima, dua ribu sebelas") == ["1205", "2011"]
+    assert normalize("label satu dan nol") == ["label", "1", "dan", "0"]
+    assert normalize("dua tiga kali") == ["2", "3", "kali"]
+    assert normalize("salah satu, dua-duanya") == normalize("salah 1, dua duanya")
+
+
+def test_spoken_forms_match_standard_forms():
+    assert normalize("pake kalo udah gak bener") == normalize("pakai kalau sudah nggak benar")
+    assert normalize("kek gitu") == ["kayak", "gitu"]
+
+
 def test_vocal_fillers_are_dropped_but_lexical_fillers_stay():
     assert normalize("Eee jadi, emm, kayak gitu") == ["jadi", "kayak", "gitu"]
     assert normalize("e-learning") == ["e", "learning"]

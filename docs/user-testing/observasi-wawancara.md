@@ -14,21 +14,20 @@ Draf untuk peneliti. Dasarnya PLAN 9. Satu sesi per peserta, sekitar 45 menit (p
 - [ ] Chrome membuka http://localhost:5173 di tab baru. Tab peserta sebelumnya sudah ditutup.
 - [ ] Mic laptop dipakai, dan pemrosesan suara Windows (*noise suppression*, *echo cancellation*) mati (PLAN 8.3).
 - [ ] Sisa kuota harian Gemini cukup. Satu peserta memakai sekitar 3 panggilan: 1 ekstraksi konsep dan 2 feedback. Tombol coba lagi menambah panggilan. Batas harian: [perlu data].
-- [ ] iPad terisi daya dan membuka dua naskah Task 1 peserta ini, sesuai pembagian di [naskah-dan-topik.md](naskah-dan-topik.md), serta ringkasan kata kunci Task 2.
-- [ ] Daftar topik Task 2 dan slide dosennya sudah ada di laptop.
+- [ ] iPad terisi daya dan membuka dua naskah Task 1 peserta ini, sesuai pembagian di [naskah-dan-topik.md](naskah-dan-topik.md), serta tab ringkasan Set B.
+- [ ] File ringkasan `.md` kelima topik ada di `Desktop\Materi Task 2`. Peserta p02 dan p05 tidak ditawari topik 1, karena mereka sudah membaca naskah cpu-scheduling di Task 1.
 - [ ] Earphone tercolok, dan `eval/record_mics.py --list` sudah dicek untuk nomor mic laptop dan earphone.
-- [ ] Formulir consent tercetak, dan link Google Forms pre dan post siap.
+- [ ] Formulir consent tercetak, dan link Google Forms kuesioner siap.
 
 ## Alur sesi
 
 | Langkah | Waktu | Yang dilakukan |
 | --- | --- | --- |
 | Consent | 5 menit | Peserta membaca dan menandatangani formulir. Peneliti memberi kode peserta |
-| Pre-questionnaire | 3 menit | Google Forms |
 | Task 1 | 6 menit | Peserta membaca dua naskah dari iPad. Peneliti merekam dengan `eval/record_mics.py`, mic laptop dan earphone sekaligus, di luar aplikasi. Setelah itu earphone dicabut |
-| Task 2 | 12–15 menit | Memilih topik, membaca ringkasan kata kunci 2–3 menit, menutup iPad, setup topik, menjelaskan 2–4 menit, membaca feedback |
+| Task 2 | 15–18 menit | Memilih topik, membaca ringkasan di iPad sekitar 5 menit, menutup iPad, mengunggah file `.md` topiknya di aplikasi, menjelaskan 2–4 menit, membaca feedback |
 | Task 3 | 6–8 menit | Membaca ringkasan lagi, menutup iPad, lalu menjelaskan topik yang sama sekali lagi |
-| Post-questionnaire | 5 menit | Google Forms |
+| Kuesioner | 5 menit | Google Forms |
 | Wawancara | 5–10 menit | Pertanyaan di bagian akhir dokumen ini |
 
 Task 1 direkam di luar aplikasi, supaya Task 2 menjadi kontak pertama peserta dengan aplikasi. Dengan begitu, observasi panduan dalam aplikasi tidak terganggu.
@@ -38,7 +37,7 @@ Task 1 direkam di luar aplikasi, supaya Task 2 menjadi kontak pertama peserta de
 Sampaikan tugas dengan kalimat yang sama untuk semua peserta:
 
 - Task 1: "Tolong bacakan naskah ini dengan suara keras, dengan kecepatan biasa."
-- Task 2: "Pilih satu topik dari daftar ini, lalu baca ringkasannya. Setelah iPad ditutup, pakai aplikasi ini untuk latihan menjelaskannya selama 2–4 menit dengan kata-katamu sendiri. Slide materinya boleh diunggah."
+- Task 2: "Pilih satu topik dari daftar ini, lalu baca ringkasannya. Setelah iPad ditutup, pakai aplikasi ini untuk latihan menjelaskannya selama 2–4 menit dengan kata-katamu sendiri. Unggah file ringkasan topikmu di aplikasi."
 - Task 3: "Baca feedback-nya dan ringkasannya lagi. Setelah iPad ditutup, jelaskan topik yang sama sekali lagi."
 
 iPad ditutup selama peserta menjelaskan. Peserta melihat checklist di aplikasi, bukan ringkasan, dan ucapannya tetap spontan.
@@ -54,91 +53,48 @@ Selama task:
 
 Satu lembar per peserta. Cetak, atau isi langsung di laptop kedua.
 
+Lembar ini hanya mencatat hal yang tidak terekam otomatis. Durasi bicara, transkrip, waktu tunggu feedback, dan daftar konsep sudah tersimpan di log sesi (`eval/data/sesi/`).
+
 | Data | Isi |
 | --- | --- |
-| Kode peserta | |
-| Tanggal | |
-| Lokasi dan kondisi ruang | |
-| Perangkat dan mic | |
-| Mode Performance | ya / tidak |
-| Topik dan mata kuliah | |
-| Materi | PDF / PPTX / teks / tanpa materi |
+| Kode peserta dan topik | |
+| Jam Mulai Task 2 dan Task 3 | __:__:__ dan __:__:__ (untuk mencocokkan id sesi) |
 
-### Task 1: membaca naskah
+Kata yang dibaca berbeda dari naskah di Task 1 tidak dicatat di sini. Tim mengeceknya dari rekaman, dengan cara yang sama seperti rekaman fine-tuning.
 
-| Titik amatan | Hasil |
+| Yang diamati | Catatan |
 | --- | --- |
-| Jam mulai rekam | |
-| Nama file rekaman | |
-| Bagian yang dibaca berbeda dari naskah | |
+| Macet atau bingung: di layar mana, dan berapa lama | |
+| Bantuan dari peneliti: berapa kali, dan di langkah mana | |
+| Reaksi terhadap checklist saat menjelaskan | (kutip komentar spontan) |
+| Reaksi terhadap feedback: dibaca semua, sebagian, atau dilewati | (kutip komentar spontan) |
+| Masalah yang terlihat: istilah salah, transkrip terlambat, atau error | |
 
-Bagian yang berbeda dipakai untuk mengoreksi teks referensi, karena referensi harus sama dengan yang benar-benar diucapkan.
-
-### Task 2: sesi pertama
-
-| Titik amatan | Hasil | Catatan |
-| --- | --- | --- |
-| Panduan empat tahap di beranda | dibaca / sekilas / dilewati | |
-| Waktu dari beranda sampai daftar konsep muncul | menit:detik | |
-| Unggah materi | berhasil / gagal / tidak mengunggah | Pesan error bila gagal |
-| Memilih halaman atau slide | ya / tidak | |
-| Perubahan daftar konsep | diubah __, dihapus __, ditambah __ | |
-| Menemukan tombol Mulai tanpa bantuan | ya / tidak | |
-| Izin mic | lancar / bingung / ditolak | |
-| Jam menekan Mulai | jam:menit:detik | Id sesi: |
-| Durasi bicara | menit:detik | |
-| Arah pandangan saat bicara | sebagian besar ke layar / bergantian / jarang ke layar | |
-| Reaksi terhadap centang checklist | | Kutip komentar spontan |
-| Masalah transkrip yang terlihat | istilah salah / teks tertinggal / macet / tidak ada | Contoh istilahnya |
-| Waktu tunggu feedback | detik | Gemini gagal: ya / tidak |
-| Cara membaca feedback | semua / sebagian / dilewati | Membuka transkrip lengkap: ya / tidak |
-| Bantuan dari peneliti | jumlah __ | Di langkah mana |
-
-### Task 3: sesi ulang
-
-| Titik amatan | Hasil | Catatan |
-| --- | --- | --- |
-| Menemukan tombol "Jelasin lagi" tanpa bantuan | ya / tidak | |
-| Jam menekan Mulai | jam:menit:detik | Id sesi: |
-| Durasi bicara | menit:detik | |
-| Perubahan dibanding Task 2 | | Misalnya membahas konsep yang tadi terlewat |
-| Bantuan dari peneliti | jumlah __ | Di langkah mana |
-
-### Catatan kejadian
-
-Catat setiap kejadian atau kutipan yang menarik. Kolom kategori memakai daftar di panduan mata kuliah bagian 7: usability, recognition, latency, interaksi membingungkan, fitur berguna, fitur kurang, kepuasan.
-
-| Jam | Layar | Kejadian atau kutipan | Kategori |
-| --- | --- | --- | --- |
-| | | | |
-| | | | |
-| | | | |
+Saat menganalisis, kelompokkan setiap catatan ke kategori di panduan mata kuliah bagian 7. Kategorinya: usability, recognition, latency, interaksi membingungkan, fitur berguna, fitur kurang, dan kepuasan.
 
 ## Wawancara (5–10 menit)
 
 Ajukan pertanyaan terbuka. Jangan menyarankan jawaban, dan catat kutipan apa adanya. Kalau ada kejadian di lembar observasi, tanyakan juga. Contoh: "Tadi kamu berhenti cukup lama di layar setup. Apa yang kamu cari?"
 
+Wawancara dilakukan setelah kuesioner dan tidak mengulang isinya. Kuesioner mengukur seberapa baik, wawancara menggali kenapa.
+
 1. Bagian mana dari aplikasi ini yang paling membantu? Kenapa?
-2. Apakah ada feedback yang terasa salah atau tidak adil? Bagian mana?
-3. Apakah checklist konsep membantu atau mengganggu saat kamu menjelaskan? Ceritakan momennya.
-4. Apakah ada istilah yang salah ditulis di transkrip? Istilah apa?
-5. Apakah transkripnya terasa terlambat? Di bagian mana?
-6. Menurutmu, data apa yang dikirim ke Gemini, dan data apa yang tetap di laptop?
-7. Fitur apa yang menurutmu kurang?
-8. Apakah kamu akan memakai aplikasi ini sebelum ujian? Kenapa?
+2. Ada bagian yang membingungkan saat kamu memakai aplikasi? Kalau di lembar observasi ada titik macet, tanyakan juga.
+3. Fitur apa yang menurutmu kurang?
+4. Untuk setiap nilai 1 atau 2 di kuesioner: "Tadi kamu memberi nilai rendah untuk [pernyataan]. Boleh cerita kenapa?" Lewati kalau tidak ada nilai rendah.
+5. Kenapa kamu memilih jawaban harga tadi?
 
-Setiap pertanyaan punya pasangan data teknis untuk analisis (PLAN 9):
+Jawaban pertanyaan 4 dicek dengan data teknis (PLAN 9):
 
-| Pertanyaan | Dicek dengan |
+| Nilai rendah di | Dicek dengan |
 | --- | --- |
-| 2 | Transkrip dan log sesi: apakah feedback yang dianggap salah berasal dari salah dengar ASR |
-| 3 | Pesan concept di log sesi dan anotasi konsep: centang tepat waktu, terlambat, atau salah |
-| 4 | Term recall dan WER token istilah rekaman peserta itu |
-| 5 | Latency per kata dari log sesi (`eval/metrics.py`) |
-| 6 | Apakah panduan dalam aplikasi menjelaskan data yang dikirim ke Gemini (PLAN 4) |
+| A2 (transkrip cepat) | Latency per kata dari log sesi (`eval/metrics.py`) |
+| A3 (transkrip akurat) | Term recall dan WER token istilah rekaman peserta itu |
+| A4 (checklist membantu) | Pesan concept di log sesi dan anotasi konsep: centang tepat waktu, terlambat, atau salah |
+| A7 (feedback sesuai) | Transkrip dan log sesi: apakah feedback yang dianggap salah berasal dari salah dengar ASR |
 
 ## Setelah setiap sesi
 
 1. Cocokkan jam mulai Task 2 dan Task 3 dengan nama file di `eval/data/sesi/`, lalu tulis id sesinya di lembar observasi.
 2. Lengkapi catatan observasi pada hari yang sama, selagi masih ingat.
-3. Lanjutkan ke pelabelan Set B (`anotasi-set-b.md`).
+3. Lanjutkan ke cek rekaman Set A dan Set B (`cek-rekaman.md`).
