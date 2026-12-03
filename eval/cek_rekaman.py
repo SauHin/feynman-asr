@@ -3,8 +3,7 @@
 Hasil kerja ada di eval/data/cek/<file_id>/ (tidak di-commit):
     001.wav, 002.wav, ...   potongan audio
     segments.csv            satu baris per potongan: file, status, note, text, start, end (+ asr_text untuk Set A)
-    konsep.csv              Set B saja: status konsep, diisi peneliti
-    terms.txt               Set B saja: istilah teknis yang diucapkan
+    terms.txt              Set B saja: istilah teknis yang diucapkan
     words.json              Set B saja: waktu kata dari draf, untuk menghitung waktu sebutan konsep
 
 Set A: text berisi kalimat naskah, status "cek" kalau ASR jauh berbeda dari naskah. Hanya satu mic per bacaan
@@ -41,8 +40,6 @@ CEK = metrics.DATA / "cek"
 NASKAH = metrics.EVAL / "naskah"
 COLUMNS_A = ["file", "status", "note", "text", "asr_text", "start", "end"]
 COLUMNS_B = ["file", "status", "note", "text", "start", "end"]
-KONSEP = ["concept_id", "name", "aliases", "status", "sebutan_lain", "catatan"]
-STATUSES = {"not_covered", "mentioned", "explained_correct", "explained_incorrect"}
 B_TARGET_S, B_MAX_S, B_MIN_GAP_S = 8.0, 15.0, 0.4
 
 
@@ -174,10 +171,7 @@ def buat(fid: str, row: dict, model) -> str:
     write_segments(out, audio, segs)
     write_csv(out / "segments.csv", COLUMNS_B, segs)
     (out / "words.json").write_text(json.dumps(words), encoding="utf-8")
-    concepts = session_concepts(row)
-    write_csv(out / "konsep.csv", KONSEP, [{"concept_id": c["id"], "name": c["name"],
-                                            "aliases": "; ".join(c.get("aliases", []))} for c in concepts])
-    terms = dict.fromkeys(t.strip().lower() for c in concepts for t in [c["name"], *c.get("aliases", [])])
+    terms = dict.fromkeys(t.strip().lower() for c in session_concepts(row) for t in phrases(c))
     (out / "terms.txt").write_text("".join(f"{t}\n" for t in terms if t), encoding="utf-8")
     return f"{fid}: {len(segs)} potongan, semua perlu dicek"
 
@@ -192,8 +186,12 @@ def session_concepts(row: dict) -> list[dict]:
     return json.loads(log.read_text(encoding="utf-8"))["concepts"]
 
 
-def problems(fid: str, row: dict) -> tuple[list[str], list[str]]:
-    """(masalah transkrip, masalah konsep). Konsep hanya untuk Set B."""
+def phrases(concept: dict) -> list[str]:
+    return [concept["name"], *concept.get("aliases", [])]
+
+
+def problems(fid: str) -> list[str]:
+    """Potongan yang belum selesai dicek."""
     out = CEK / fid
     rows = read_csv(out / "segments.csv")
     bad = []
@@ -202,12 +200,7 @@ def problems(fid: str, row: dict) -> tuple[list[str], list[str]]:
             bad.append(f"{r['file']}: status {r['status']!r}, harus ok")
         elif not r["text"].strip():
             bad.append(f"{r['file']}: text kosong")
-    konsep = []
-    if row["set"] == "B":
-        for r in read_csv(out / "konsep.csv"):
-            if r["status"].strip() not in STATUSES:
-                konsep.append(f"{r['concept_id']}: status {r['status']!r} belum diisi atau salah")
-    return bad, konsep
+    return bad
 
 
 def check(meta: dict) -> int:
@@ -217,10 +210,8 @@ def check(meta: dict) -> int:
         return 1
     n_bad = 0
     for fid in sorted(ids):
-        bad, konsep = problems(fid, meta[fid])
-        label = "belum" if bad else "siap "
-        extra = "" if meta[fid]["set"] == "A" else ("   konsep: belum" if konsep else "   konsep: siap")
-        print(f"{label}  {fid}{extra}")
+        bad = problems(fid)
+        print(f"{'belum' if bad else 'siap '}  {fid}")
         for b in bad[:5] + (["..."] if len(bad) > 5 else []):
             print(f"       {b}")
         n_bad += len(bad)
@@ -233,8 +224,7 @@ def rakit(meta: dict) -> int:
         out = CEK / fid
         if not (out / "segments.csv").exists():
             continue
-        bad, konsep = problems(fid, meta[fid])
-        if bad:
+        if problems(fid):
             print(f"lewati {fid}: transkrip belum selesai dicek")
             continue
         segs = read_csv(out / "segments.csv")
@@ -245,22 +235,19 @@ def rakit(meta: dict) -> int:
         if meta[fid]["set"] == "B":
             (metrics.DATA / f"{fid}.terms.txt").write_text((out / "terms.txt").read_text(encoding="utf-8"),
                                                           encoding="utf-8")
-            msg += ", .terms.txt"
-            if konsep:
-                msg += ", konsep belum diisi"
-            else:
-                words = [tuple(w) for w in json.loads((out / "words.json").read_text(encoding="utf-8"))]
-                timed = [x for r in segs for x in word_times(r["text"], float(r["start"]), float(r["end"]), words)]
-                rows = []
-                for k in read_csv(out / "konsep.csv"):
-                    phrases = [k["name"], *k["aliases"].split(";"), *k["sebutan_lain"].split(";")]
-                    t = first_mention(timed, [p for p in phrases if p.strip()])
-                    rows.append({"concept_id": k["concept_id"], "name": k["name"],
-                                 "first_mention_s": "" if t is None else f"{t:.2f}",
-                                 "status": k["status"].strip(), "catatan": k["catatan"]})
-                write_csv(metrics.DATA / f"{fid}.concepts.csv",
-                          ["concept_id", "name", "first_mention_s", "status", "catatan"], rows)
-                msg += ", .concepts.csv"
+            words = [tuple(w) for w in json.loads((out / "words.json").read_text(encoding="utf-8"))]
+            timed = [x for r in segs for x in word_times(r["text"], float(r["start"]), float(r["end"]), words)]
+            rows, unsaid = [], []
+            for c in session_concepts(meta[fid]):
+                t = first_mention(timed, phrases(c))
+                rows.append({"concept_id": c["id"], "name": c["name"],
+                             "first_mention_s": "" if t is None else f"{t:.2f}"})
+                if t is None:
+                    unsaid.append(c["name"])
+            write_csv(metrics.DATA / f"{fid}.concepts.csv", ["concept_id", "name", "first_mention_s"], rows)
+            msg += ", .terms.txt, .concepts.csv"
+            if unsaid:  # dihitung tidak disebut; centang aplikasi untuk konsep ini jadi FP di E7
+                msg += f" (nama/alias tidak ditemukan: {', '.join(unsaid)})"
         print(msg)
         done += 1
     print(f"{done} rekaman dirakit")

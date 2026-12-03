@@ -297,7 +297,7 @@ Ada dua jenis rekaman evaluasi dengan peran berbeda: Set A untuk membandingkan k
 
 1. Set A: teks awal adalah naskah. Hanya rekaman earphone yang dicek, dan hasilnya dipakai untuk semua mic pada bacaan yang sama.
 2. Set B: teks awal adalah draf ASR, dan semua potongan harus dikoreksi. Task 2 dan Task 3 sama-sama dilabeli.
-3. Status konsep Set B diisi peneliti tanpa melihat feedback Gemini atau checklist sesi lebih dulu. Waktu sebutan pertama dihitung skrip dari transkrip yang sudah dikoreksi. Daftar istilah diusulkan Claude dari transkrip itu, lalu dicek manusia. Keduanya dicatat di AI Usage Log.
+3. Label konsep Set B hanya berisi waktu sebutan pertama, yang dihitung skrip dari transkrip yang sudah dikoreksi. Skrip mencari sebutan dari nama dan alias konsep di log sesi. Peneliti tidak mengisi apa pun. Status kualitas penjelasan tidak dilabeli, karena E7 tidak memakainya. Daftar istilah diusulkan Claude dari transkrip itu, lalu dicek manusia. Keduanya dicatat di AI Usage Log.
 4. Label jeda dan filler tidak dibuat. Validasi jeda dan filler dihapus dari E7, dan deteksi filler di aplikasi dihapus setelah user testing selesai.
 
 **Tempat sesi:** ruang diskusi atau sudut paling tenang. Semua pembicara mengisi formulir consent sebelum direkam. Sesi perpustakaan terpisah untuk Set A dibatalkan pada 30 November 2026, karena Set A sudah direkam di Task 1.

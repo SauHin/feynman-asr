@@ -11,7 +11,6 @@ Kerjakan di laptop peneliti. Jangan menyalin audio ke laptop lain, Google Drive,
 | Membuat draf dan potongan audio | Peneliti, dengan `eval/cek_rekaman.py buat` |
 | Mendengar dan mengoreksi `segments.csv` | Pengecek |
 | Mengoreksi `terms.txt` (Set B) | Claude mengusulkan dari transkrip yang sudah dicek, lalu pengecek mencoret yang salah |
-| Mengisi `konsep.csv` (Set B) | Peneliti |
 | Merakit file label | Peneliti, dengan `eval/cek_rekaman.py rakit` |
 
 ## Folder kerja
@@ -22,7 +21,6 @@ Setiap rekaman punya satu folder di `eval/data/cek/<file_id>/`:
 | --- | --- |
 | `001.wav`, `002.wav`, ... | Potongan audio, masing-masing beberapa detik |
 | `segments.csv` | Satu baris per potongan. Inilah yang kamu koreksi |
-| `konsep.csv` | Set B saja. Diisi peneliti, jangan diubah pengecek |
 | `terms.txt` | Set B saja. Daftar istilah teknis |
 | `words.json` | Set B saja. Waktu kata dari draf. Jangan diubah |
 
@@ -62,7 +60,7 @@ Tidak ada status `buang`. Rekaman dievaluasi utuh, jadi setiap potongan harus pu
 - Jangan tulis suara ragu seperti "eee" atau "emm".
 - Kata tidak baku ditulis sesuai ucapan, misalnya "kek" dan "dapet". Jangan dibakukan menjadi "kayak" atau "dapat".
 - Kalau peserta salah ucap lalu mengoreksi, tulis keduanya. Contoh: "25 detik eh milidetik". "eh" boleh ditulis atau tidak, karena `eval/normalize.py` membuangnya.
-- Angka ditulis dengan digit, misalnya "25", bukan "dua puluh lima". Whisper biasanya menulis digit, dan normalisasi tidak menyamakan digit dengan kata.
+- Angka boleh ditulis dengan digit atau kata. `eval/normalize.py` mengubah keduanya menjadi digit sebelum WER.
 - Satuan ditulis dalam bentuk baku, misalnya "milidetik", bukan "mili detik".
 - Istilah Inggris ditulis dengan ejaan Inggris yang benar. Contoh: "weight-nya", bukan "wetnya".
 - Singkatan ditulis dengan huruf besar, misalnya HMM, PCB, dan MSE.
@@ -91,25 +89,11 @@ Perintah ini membuat folder untuk semua rekaman A dan B yang belum punya folder.
 
 Folder yang sudah ada tidak ditimpa. Untuk membuat ulang satu draf, hapus foldernya dulu. Hasil cek di folder itu ikut hilang.
 
-### Mengisi konsep (Set B)
+### Konsep (Set B)
 
-Isi `konsep.csv` setelah transkrip selesai dicek, dan sebelum membuka feedback Gemini, checklist sesi, atau hasil E7. Hasil sistem bisa membuatmu ikut menilai sama dengan sistem.
+Tidak ada yang perlu diisi. `rakit` membaca daftar konsep dari log sesi. Lalu skrip mencari nama dan alias setiap konsep di transkrip yang sudah dicek, dan mencatat waktu sebutan pertamanya. `eval/e7.py` membandingkan waktu ini dengan saat checklist aplikasi menyala.
 
-| Kolom | Isi |
-| --- | --- |
-| `concept_id`, `name`, `aliases` | Dari log sesi. Jangan diubah |
-| `status` | `not_covered`, `mentioned`, `explained_correct`, atau `explained_incorrect` |
-| `sebutan_lain` | Kata lain yang dipakai peserta untuk konsep ini, di luar nama dan alias. Pisahkan dengan `;`. Contoh: `kunci; gembok` |
-| `catatan` | Bukti singkat, atau kesalahan isi untuk `explained_incorrect` |
-
-| Status | Label di aplikasi | Arti |
-| --- | --- | --- |
-| `not_covered` | belum | Tidak disebut dan tidak dijelaskan |
-| `mentioned` | disebut | Disebut, tetapi tidak dijelaskan apa itu, cara kerjanya, atau gunanya |
-| `explained_correct` | jelas | Minimal satu kalimat menjelaskan apa itu, cara kerjanya, atau gunanya, tanpa kesalahan isi |
-| `explained_incorrect` | masih keliru | Ada penjelasan, tetapi memuat kesalahan isi |
-
-Waktu sebutan pertama tidak perlu diisi. `rakit` mencarinya di transkrip yang sudah dicek, dari nama, alias, dan `sebutan_lain`, lalu mengambil waktu kata terakhir sebutan itu. Konsep yang dijelaskan tanpa pernah disebut namanya tidak punya waktu sebutan, tetapi statusnya tetap diisi.
+Kalau nama dan alias sebuah konsep tidak ditemukan, `rakit` menuliskannya di layar. Konsep itu dihitung tidak disebut, jadi centang aplikasi untuk konsep itu dihitung salah (FP) di E7.
 
 ### Merakit label
 
@@ -121,10 +105,10 @@ backend/.venv/Scripts/python.exe eval/cek_rekaman.py rakit
 | --- | --- | --- |
 | `<file_id>.ref.txt` | Gabungan `text` semua potongan. Set A ditulis untuk semua mic | `eval/metrics.py` (WER, term recall) |
 | `<file_id>.terms.txt` | `terms.txt` (Set B) | `eval/metrics.py` (term recall) |
-| `<file_id>.concepts.csv` | `konsep.csv` dan waktu sebutan pertama (Set B) | `eval/e7.py` |
+| `<file_id>.concepts.csv` | Waktu sebutan pertama tiap konsep (Set B) | `eval/e7.py` |
 
-Sebelum menghitung WER, cari pasangan kata tidak baku yang sering muncul, misalnya `kek` dan `kayak`. Tambahkan pasangan itu ke `VARIANTS` di `eval/normalize.py`, supaya bentuk baku dari Whisper tidak dihitung salah.
+`VARIANTS` di `eval/normalize.py` sudah menyamakan bentuk lisan yang umum, misalnya `pake`, `kalo`, `udah`, dan `kek`. Sebelum menghitung WER, cari kata tidak baku lain yang sering muncul di transkrip, lalu tambahkan ke daftar itu.
 
-`rakit` melewati rekaman yang masih punya potongan berstatus selain `ok`. `.concepts.csv` baru ditulis setelah semua status konsep terisi. `rakit` boleh dijalankan berkali-kali. Setiap kali, file label ditulis ulang dari folder cek.
+`rakit` melewati rekaman yang masih punya potongan berstatus selain `ok`. `rakit` boleh dijalankan berkali-kali. Setiap kali, file label ditulis ulang dari folder cek.
 
 Catat di `AI_LOG.md` bahwa draf transkrip dibuat Whisper large-v3, dan bahwa daftar istilah diusulkan Claude.

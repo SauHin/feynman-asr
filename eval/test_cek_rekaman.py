@@ -86,16 +86,18 @@ def write(path, columns, rows):
         w.writerows(rows)
 
 
-def test_rakit_waits_for_checked_segments_then_writes_labels(workspace, capsys):
+def test_rakit_waits_for_checked_segments_then_writes_labels(workspace, monkeypatch, capsys):
     fid = "B_p01_lock_laptop_lab_1"
     meta = {fid: row("B", "p01", "lock", "laptop", sesi="x")}
+    monkeypatch.setattr(cek_rekaman.config, "SESSION_DIR", workspace / "sesi")
+    (workspace / "sesi").mkdir(parents=True)
+    (workspace / "sesi" / "x.json").write_text(json.dumps({"concepts": [
+        {"id": "lock", "name": "Lock", "aliases": ["mutex lock"]},
+        {"id": "semaphore", "name": "Semaphore", "aliases": []}]}), encoding="utf-8")
     out = workspace / "cek" / fid
     segs = [{"file": "001.wav", "status": "ok", "note": "", "text": "kita pakai mutex lock", "start": 0.0, "end": 3.0},
             {"file": "002.wav", "status": "cek", "note": "", "text": "supaya aman", "start": 3.0, "end": 5.0}]
     write(out / "segments.csv", cek_rekaman.COLUMNS_B, segs)
-    write(out / "konsep.csv", cek_rekaman.KONSEP, [
-        {"concept_id": "lock", "name": "Lock", "aliases": "mutex lock; kunci", "status": "", "sebutan_lain": "",
-         "catatan": ""}])
     (out / "terms.txt").write_text("lock\nmutex lock\n", encoding="utf-8")
     (out / "words.json").write_text(json.dumps(
         [["kita", 0.2, 0.5], ["pakai", 0.6, 1.0], ["mutex", 1.1, 1.5], ["lock", 1.6, 2.0],
@@ -110,18 +112,12 @@ def test_rakit_waits_for_checked_segments_then_writes_labels(workspace, capsys):
     cek_rekaman.rakit(meta)
     assert (workspace / f"{fid}.ref.txt").read_text(encoding="utf-8") == "kita pakai mutex lock\nsupaya aman\n"
     assert (workspace / f"{fid}.terms.txt").exists()
-    assert not (workspace / f"{fid}.concepts.csv").exists()  # status konsep belum diisi peneliti
-    assert "konsep belum diisi" in capsys.readouterr().out
-
-    write(out / "konsep.csv", cek_rekaman.KONSEP, [
-        {"concept_id": "lock", "name": "Lock", "aliases": "mutex lock; kunci", "status": "explained_correct",
-         "sebutan_lain": "", "catatan": "menjelaskan antrean"}])
     assert cek_rekaman.check(meta) == 0
-    cek_rekaman.rakit(meta)
     with open(workspace / f"{fid}.concepts.csv", encoding="utf-8") as f:
         concepts = list(csv.DictReader(f))
-    assert concepts == [{"concept_id": "lock", "name": "Lock", "first_mention_s": "2.00",
-                         "status": "explained_correct", "catatan": "menjelaskan antrean"}]
+    assert concepts == [{"concept_id": "lock", "name": "Lock", "first_mention_s": "2.00"},
+                        {"concept_id": "semaphore", "name": "Semaphore", "first_mention_s": ""}]
+    assert "tidak ditemukan: Semaphore" in capsys.readouterr().out
 
 
 def test_rakit_set_a_writes_the_checked_reference_for_every_mic(workspace):
