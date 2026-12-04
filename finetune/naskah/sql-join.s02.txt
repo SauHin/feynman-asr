@@ -8,4 +8,4 @@ Kalau kita tetap mau nampilin semua mahasiswa, kita pakai left join. Left join n
 
 Terus ada full outer join, yang ngambil semua row dari kedua table, ada pasangannya atau nggak. Ada juga cross join, yang masangin tiap row di table kiri dengan semua row di table kanan. Hasilnya bisa gede banget, jadi jarang dipakai.
 
-Biar join-nya cepat, kolom yang dipakai buat join sebaiknya dikasih index. Ya gitu sih konsep join.
+Biar join-nya cepat, kolom yang dipakai buat join sebaiknya dikasih index. Ya gitu aja sih konsep join.

@@ -12,7 +12,7 @@ Terus email biasa yang ditebak bukan spam namanya true negative.
 
 Accuracy itu jumlah tebakan yang bener dibagi semua data. Masalahnya, kalau cuma sedikit email yang spam, model yang selalu bilang bukan spam aja udah bakal dapet accuracy tinggi. Makanya kita butuh precision sama recall.
 
-Precision itu dari semua yang ditebak positive, berapa yang beneran positive. Recall itu dari semua yang aslinya positive, berapa yang berhasil ketangkep. Jadi precision tinggi artinya jarang salah tuduh, sedangkan recall tinggi artinya jarang ada yang kelewat.
+Precision itu dari semua yang ditebak positive, berapa yang beneran positive. Sedangkan Recall itu dari semua yang aslinya positive, berapa yang berhasil ketangkep. Jadi precision tinggi artinya jarang salah tuduh, sedangkan recall tinggi artinya jarang ada yang kelewat.
 
 Dua-duanya biasanya tarik-tarikan. Kalau threshold-nya kita naikin, precision biasanya naik tapi recall turun, begitu juga sebaliknya. Buat ngegabungin keduanya, kita pakai F1 score, yaitu harmonic mean dari precision dan recall.
 
