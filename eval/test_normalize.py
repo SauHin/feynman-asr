@@ -18,6 +18,12 @@ def test_number_words_become_digits():
     assert normalize("salah satu, dua-duanya") == normalize("salah 1, dua duanya")
 
 
+def test_decimal_comma_and_thousand_dot_match_spoken_numbers():
+    assert normalize("tiga koma lima detik") == normalize("3,5 detik") == ["3", "koma", "5", "detik"]
+    assert normalize("seribu dua ratus kata") == normalize("1.200 kata") == ["1200", "kata"]
+    assert normalize("akhir kalimat 3. Lalu 4,") == ["akhir", "kalimat", "3", "lalu", "4"]
+
+
 def test_spoken_forms_match_standard_forms():
     assert normalize("pake kalo udah gak bener") == normalize("pakai kalau sudah nggak benar")
     assert normalize("kek gitu") == ["kayak", "gitu"]
