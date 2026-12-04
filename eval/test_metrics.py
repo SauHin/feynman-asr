@@ -1,7 +1,7 @@
 import pytest
 
 import metrics
-from metrics import accuracy, latency, reference
+from metrics import accuracy, latency, reference, vram_mb
 
 
 def test_accuracy_splits_errors_by_token_type():
@@ -54,3 +54,8 @@ def test_latency_per_word():
     assert lat["confirm"] == pytest.approx([1.5])
     assert lat["rtf"] == pytest.approx(0.3)
     assert lat["end_delay_s"] == pytest.approx(0.6)
+
+
+def test_vram_is_the_peak_above_idle():
+    assert vram_mb({"gpu_mb": [40, 1450, 1380], "gpu_mb_idle": 50}) == 1400
+    assert vram_mb({"gpu_mhz": [1740]}) is None  # log lama tanpa memory.used

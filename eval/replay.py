@@ -38,6 +38,7 @@ import metrics
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "backend"))
 import config  # noqa: E402
+from asr.transcribe_file import gpu_memory_used_mb  # noqa: E402
 
 CHUNK_S = 0.1  # sama dengan AudioWorklet di frontend
 
@@ -80,14 +81,16 @@ def start_server(overrides: dict, port: int) -> subprocess.Popen:
     raise SystemExit("server belum siap setelah 10 menit")
 
 
-def sample_gpu_clock(stop: threading.Event, out: list[int]) -> None:
+def sample_gpu(stop: threading.Event, clocks: list[int], memory: list[int]) -> None:
     while not stop.wait(1.0):
         try:
-            r = subprocess.run(["nvidia-smi", "--query-gpu=clocks.sm", "--format=csv,noheader,nounits"],
+            r = subprocess.run(["nvidia-smi", "--query-gpu=clocks.sm,memory.used", "--format=csv,noheader,nounits"],
                                capture_output=True, text=True, timeout=5)
-            out.append(int(r.stdout.split()[0]))
+            mhz, mb = (int(v) for v in r.stdout.splitlines()[0].split(","))
         except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
             return
+        clocks.append(mhz)
+        memory.append(mb)
 
 
 def load_pcm(path: Path) -> np.ndarray:
@@ -100,8 +103,8 @@ def replay(path: Path, port: int, concepts: list[dict]) -> dict:
     sr = config.SAMPLE_RATE
     pcm = load_pcm(path)
     step = int(CHUNK_S * sr)
-    messages, clocks, stop = [], [], threading.Event()
-    threading.Thread(target=sample_gpu_clock, args=(stop, clocks), daemon=True).start()
+    messages, clocks, memory, stop = [], [], [], threading.Event()
+    threading.Thread(target=sample_gpu, args=(stop, clocks, memory), daemon=True).start()
 
     with connect(f"ws://127.0.0.1:{port}/ws/transcribe", max_size=None) as ws:
         if concepts:
@@ -123,7 +126,7 @@ def replay(path: Path, port: int, concepts: list[dict]) -> dict:
         receiver.join(timeout=120)
     stop.set()
     return {"file": path.name, "audio_s": len(pcm) / sr, "stop_at": round(stop_at, 3),
-            "concepts": concepts, "messages": messages, "gpu_mhz": clocks}
+            "concepts": concepts, "messages": messages, "gpu_mhz": clocks, "gpu_mb": memory}
 
 
 def main() -> None:
@@ -159,11 +162,12 @@ def main() -> None:
 
     run_dir = metrics.RUNS / args.run
     run_dir.mkdir(parents=True, exist_ok=True)
+    idle_mb = gpu_memory_used_mb()  # sebelum model dimuat, supaya metrics.py bisa menghitung VRAM model
     server = start_server({"SESSION_SAVE": False} | overrides, args.port)  # rekamannya sudah ada di eval/data
     try:
         for f in args.files:
             print(f"memutar {f.name}", flush=True)
-            log = replay(f, args.port, concepts[f.stem]) | {"overrides": overrides}
+            log = replay(f, args.port, concepts[f.stem]) | {"overrides": overrides, "gpu_mb_idle": idle_mb}
             (run_dir / f"{f.stem}.json").write_text(json.dumps(log, ensure_ascii=False), encoding="utf-8")
     finally:
         server.terminate()
