@@ -1,4 +1,4 @@
-Oke, kali ini saya bahas join di SQL. Di database relasional, data biasanya dipecah ke beberapa table biar nggak ada data dobel. Misalnya ada table mahasiswa sama table jurusan. Table mahasiswa nyimpen kolom id jurusan sebagai foreign key, yang ngerujuk ke primary key di table jurusan.
+Oke, kali ini saya mau bahas join di SQL. Di database relasional, datanya biasa dipecah ke beberapa table biar nggak ada data dobel. Misalnya ada table mahasiswa sama table jurusan. Table mahasiswa nyimpen kolom id jurusan sebagai foreign key, yang ngerujuk ke primary key di table jurusan.
 
 Nah, kalau kita mau nampilin nama mahasiswa bareng nama jurusannya, kita harus gabungin dua table itu. Caranya pakai join, dengan kondisi yang ditulis setelah ON.
 

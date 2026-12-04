@@ -17,13 +17,13 @@ Draf untuk peneliti. Dasarnya PLAN 9. Satu sesi per peserta, sekitar 45 menit (p
 - [ ] iPad terisi daya dan membuka dua naskah Task 1 peserta ini, sesuai pembagian di [naskah-dan-topik.md](naskah-dan-topik.md), serta tab ringkasan Set B.
 - [ ] File ringkasan `.md` kelima topik ada di `Desktop\Materi Task 2`. Peserta p02 dan p05 tidak ditawari topik 1, karena mereka sudah membaca naskah cpu-scheduling di Task 1.
 - [ ] Earphone tercolok, dan `eval/record_mics.py --list` sudah dicek untuk nomor mic laptop dan earphone.
-- [ ] Formulir consent tercetak, dan link Google Forms kuesioner siap.
+- [ ] Link Google Forms kuesioner siap.
 
 ## Alur sesi
 
 | Langkah | Waktu | Yang dilakukan |
 | --- | --- | --- |
-| Consent | 5 menit | Peserta membaca dan menandatangani formulir. Peneliti memberi kode peserta |
+| Consent | 5 menit | Peneliti menjelaskan isi `consent.md`, lalu peserta menyetujuinya secara lisan. Peneliti memberi kode peserta |
 | Task 1 | 6 menit | Peserta membaca dua naskah dari iPad. Peneliti merekam dengan `eval/record_mics.py`, mic laptop dan earphone sekaligus, di luar aplikasi. Setelah itu earphone dicabut |
 | Task 2 | 15–18 menit | Memilih topik, membaca ringkasan di iPad sekitar 5 menit, menutup iPad, mengunggah file `.md` topiknya di aplikasi, menjelaskan 2–4 menit, membaca feedback |
 | Task 3 | 6–8 menit | Membaca ringkasan lagi, menutup iPad, lalu menjelaskan topik yang sama sekali lagi |
