@@ -233,8 +233,11 @@ def rakit(meta: dict) -> int:
             (metrics.DATA / f"{t}.ref.txt").write_text(ref, encoding="utf-8")
         msg = f"{fid}: .ref.txt untuk {len(targets)} rekaman"
         if meta[fid]["set"] == "B":
-            (metrics.DATA / f"{fid}.terms.txt").write_text((out / "terms.txt").read_text(encoding="utf-8"),
-                                                          encoding="utf-8")
+            # Hanya istilah yang benar-benar diucapkan. Alias Gemini yang tidak pernah diucapkan dibuang.
+            said = normalize(ref)
+            terms = (out / "terms.txt").read_text(encoding="utf-8").splitlines()
+            kept = [t for t in terms if t.strip() and metrics.count(normalize(t), said)]
+            (metrics.DATA / f"{fid}.terms.txt").write_text("".join(f"{t}\n" for t in kept), encoding="utf-8")
             words = [tuple(w) for w in json.loads((out / "words.json").read_text(encoding="utf-8"))]
             timed = [x for r in segs for x in word_times(r["text"], float(r["start"]), float(r["end"]), words)]
             rows, unsaid = [], []
@@ -245,7 +248,7 @@ def rakit(meta: dict) -> int:
                 if t is None:
                     unsaid.append(c["name"])
             write_csv(metrics.DATA / f"{fid}.concepts.csv", ["concept_id", "name", "first_mention_s"], rows)
-            msg += ", .terms.txt, .concepts.csv"
+            msg += f", .terms.txt ({len(kept)} dari {sum(1 for t in terms if t.strip())} istilah diucapkan), .concepts.csv"
             if unsaid:  # dihitung tidak disebut; centang aplikasi untuk konsep ini jadi FP di E7
                 msg += f" (nama/alias tidak ditemukan: {', '.join(unsaid)})"
         print(msg)
