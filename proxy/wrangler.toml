@@ -1,0 +1,12 @@
+name = "empur-proxy"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Harus sama dengan GEMINI_MODEL di backend/config.py. worker.test.mjs mengecek ini.
+GEMINI_MODEL = "gemini-3.1-flash-lite"
+
+[[kv_namespaces]]
+binding = "LISENSI"
+# Ganti dengan id dari `npx wrangler kv namespace create LISENSI` (lihat README.md).
+id = "ISI_ID_NAMESPACE_KV"
