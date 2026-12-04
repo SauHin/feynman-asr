@@ -66,9 +66,8 @@ Kata yang dibaca berbeda dari naskah di Task 1 tidak dicatat di sini. Tim mengec
 | --- | --- |
 | Macet atau bingung: di layar mana, dan berapa lama | |
 | Bantuan dari peneliti: berapa kali, dan di langkah mana | |
-| Reaksi terhadap checklist saat menjelaskan | (kutip komentar spontan) |
-| Reaksi terhadap feedback: dibaca semua, sebagian, atau dilewati | (kutip komentar spontan) |
-| Masalah yang terlihat: istilah salah, transkrip terlambat, atau error | |
+
+Reaksi terhadap checklist dan feedback, serta masalah yang dirasakan peserta, digali lewat kuesioner dan wawancara, bukan dicatat di lembar ini.
 
 Saat menganalisis, kelompokkan setiap catatan ke kategori di panduan mata kuliah bagian 7. Kategorinya: usability, recognition, latency, interaksi membingungkan, fitur berguna, fitur kurang, dan kepuasan.
 
