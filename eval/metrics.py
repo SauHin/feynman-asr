@@ -29,7 +29,7 @@ COLUMNS = [
     "ref_words", "word_errors", "wer", "ref_chars", "char_errors", "cer",
     "term_hits", "term_total", "term_recall", "term_words", "term_errors", "other_words", "other_errors",
     "partial_p50", "partial_p90", "confirm_p50", "confirm_p90",
-    "compute_s", "rtf", "end_delay_s", "gpu_mhz_p50", "evaluated_at",
+    "compute_s", "rtf", "vram_mb", "end_delay_s", "gpu_mhz_p50", "evaluated_at",
 ]
 
 
@@ -131,6 +131,14 @@ def latency(log: dict) -> dict:
     }
 
 
+def vram_mb(log: dict) -> int | None:
+    """VRAM puncak (PLAN 8.4): memory.used tertinggi selama replay dikurangi memory.used sebelum model dimuat.
+    Windows tidak melaporkan VRAM per proses, jadi yang diukur VRAM total GPU, sama seperti pilot model."""
+    if not log.get("gpu_mb") or log.get("gpu_mb_idle") is None:
+        return None  # log dari sebelum VRAM dicatat
+    return max(log["gpu_mb"]) - log["gpu_mb_idle"]
+
+
 def pct(values: list[float], q: float) -> float | None:
     return round(float(np.percentile(values, q)), 3) if values else None
 
@@ -156,7 +164,7 @@ def evaluate_run(run: str) -> None:
             "audio_s": round(log["audio_s"], 2), **acc,
             "partial_p50": pct(lat["partial"], 50), "partial_p90": pct(lat["partial"], 90),
             "confirm_p50": pct(lat["confirm"], 50), "confirm_p90": pct(lat["confirm"], 90),
-            "compute_s": lat["compute_s"], "rtf": lat["rtf"], "end_delay_s": lat["end_delay_s"],
+            "compute_s": lat["compute_s"], "rtf": lat["rtf"], "vram_mb": vram_mb(log), "end_delay_s": lat["end_delay_s"],
             "gpu_mhz_p50": pct(log["gpu_mhz"], 50), "evaluated_at": datetime.now().isoformat(timespec="seconds"),
         })
     write_rows(run, rows)
@@ -171,6 +179,9 @@ def evaluate_run(run: str) -> None:
     print(f"  partial latency p50 {pct(partial, 50)} s, p90 {pct(partial, 90)} s")
     print(f"  confirmation latency p50 {pct(confirm, 50)} s, p90 {pct(confirm, 90)} s")
     print(f"  RTF {s['compute_s'] / s['audio_s']:.3f}   Stop sampai idle p50 {pct([r['end_delay_s'] for r in rows if r['end_delay_s'] is not None], 50)} s")
+    vram = [r["vram_mb"] for r in rows if r["vram_mb"] is not None]
+    if vram:
+        print(f"  VRAM puncak {max(vram)} MB")
     if clocks:
         print(f"  clock GPU p50 {pct(clocks, 50):.0f} MHz")
         if pct(clocks, 50) < MIN_GPU_MHZ:
