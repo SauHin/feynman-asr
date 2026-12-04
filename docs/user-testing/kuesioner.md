@@ -53,7 +53,7 @@ SUS adalah kuesioner kegunaan standar berisi 10 butir. Skornya bisa dibandingkan
 | C9 | Saya merasa yakin saat memakai aplikasi ini. |
 | C10 | Saya perlu mempelajari banyak hal sebelum bisa memakai aplikasi ini. |
 
-Terjemahan di atas masih draf. Untuk laporan, lebih aman memakai adaptasi bahasa Indonesia yang sudah divalidasi, yaitu Sharfina dan Santoso (2016), lalu menyebut sumbernya.
+Terjemahan di atas dipakai untuk semua peserta, supaya jawaban kelima peserta sebanding. Pada 4 Desember, terjemahan ini dibandingkan dengan SUS asli dan dengan versi yang dikutip sebagai adaptasi Sharfina dan Santoso (2016), dan maknanya dinilai tidak melenceng dari SUS asli. Di laporan, sebutkan bahwa terjemahan ini bukan versi yang sudah divalidasi.
 
 **Cara menghitung skor SUS per peserta:**
 

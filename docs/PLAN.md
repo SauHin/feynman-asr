@@ -340,7 +340,7 @@ WER = \frac{S + D + I}{N}
 
 Setiap eksperimen mengubah tepat satu variabel dari konfigurasi baseline, lalu hasil terbaiknya dikunci untuk eksperimen berikutnya.
 
-**Konfigurasi baseline:** Whisper small (int8), bahasa `id`, tanpa hotwords, interval inference 1 detik, mic laptop, ruangan tenang. Ini "kondisi normal" sesuai guideline.
+**Konfigurasi baseline:** Whisper small (`int8_float16`, sama dengan model lain), bahasa `id`, tanpa hotwords, interval inference 1 detik, mic laptop, ruangan tenang. Ini "kondisi normal" sesuai guideline.
 
 | ID | Pertanyaan | Data | Divariasikan | Dikunci | Metrik | Output | Prioritas |
 | --- | --- | --- | --- | --- | --- | --- | --- |

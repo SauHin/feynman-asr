@@ -98,7 +98,7 @@ def test_rakit_waits_for_checked_segments_then_writes_labels(workspace, monkeypa
     segs = [{"file": "001.wav", "status": "ok", "note": "", "text": "kita pakai mutex lock", "start": 0.0, "end": 3.0},
             {"file": "002.wav", "status": "cek", "note": "", "text": "supaya aman", "start": 3.0, "end": 5.0}]
     write(out / "segments.csv", cek_rekaman.COLUMNS_B, segs)
-    (out / "terms.txt").write_text("lock\nmutex lock\n", encoding="utf-8")
+    (out / "terms.txt").write_text("lock\nmutex lock\nsemaphore\n", encoding="utf-8")
     (out / "words.json").write_text(json.dumps(
         [["kita", 0.2, 0.5], ["pakai", 0.6, 1.0], ["mutex", 1.1, 1.5], ["lock", 1.6, 2.0],
          ["supaya", 3.2, 3.8], ["aman", 3.9, 4.5]]), encoding="utf-8")
@@ -111,7 +111,8 @@ def test_rakit_waits_for_checked_segments_then_writes_labels(workspace, monkeypa
     write(out / "segments.csv", cek_rekaman.COLUMNS_B, segs)
     cek_rekaman.rakit(meta)
     assert (workspace / f"{fid}.ref.txt").read_text(encoding="utf-8") == "kita pakai mutex lock\nsupaya aman\n"
-    assert (workspace / f"{fid}.terms.txt").exists()
+    # "semaphore" tidak pernah diucapkan, jadi tidak ikut ditulis
+    assert (workspace / f"{fid}.terms.txt").read_text(encoding="utf-8") == "lock\nmutex lock\n"
     assert cek_rekaman.check(meta) == 0
     with open(workspace / f"{fid}.concepts.csv", encoding="utf-8") as f:
         concepts = list(csv.DictReader(f))

@@ -10,7 +10,7 @@ Kerjakan di laptop peneliti. Jangan menyalin audio ke laptop lain, Google Drive,
 | --- | --- |
 | Membuat draf dan potongan audio | Peneliti, dengan `eval/cek_rekaman.py buat` |
 | Mendengar dan mengoreksi `segments.csv` | Pengecek |
-| Mengoreksi `terms.txt` (Set B) | Claude mengusulkan dari transkrip yang sudah dicek, lalu pengecek mencoret yang salah |
+| Daftar istilah Set B | Otomatis. `buat` mengambil nama dan alias konsep dari log sesi, lalu `rakit` hanya menulis istilah yang muncul di transkrip yang sudah dicek |
 | Merakit file label | Peneliti, dengan `eval/cek_rekaman.py rakit` |
 
 ## Folder kerja
@@ -21,7 +21,7 @@ Setiap rekaman punya satu folder di `eval/data/cek/<file_id>/`:
 | --- | --- |
 | `001.wav`, `002.wav`, ... | Potongan audio, masing-masing beberapa detik |
 | `segments.csv` | Satu baris per potongan. Inilah yang kamu koreksi |
-| `terms.txt` | Set B saja. Daftar istilah teknis |
+| `terms.txt` | Set B saja. Calon daftar istilah teknis. Jangan diubah |
 | `words.json` | Set B saja. Waktu kata dari draf. Jangan diubah |
 
 Nama folder diawali `A_` untuk Set A (membaca naskah) dan `B_` untuk Set B (penjelasan spontan). Untuk Set A, hanya rekaman earphone yang punya folder. Rekaman laptop berisi bacaan yang sama, jadi hasil cekmu dipakai untuk keduanya.
