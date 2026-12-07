@@ -41,6 +41,7 @@ TAGS = {
     "Browser": ("#4b7bff", "#2f5bd8"),
     "Server": ("#8b5cf6", "#6d3fd6"),
     "Whisper · GPU": ("#22775b", "#22775b"),
+    "faster-whisper · CPU": ("#ff9f43", "#a15c0b"),  # VAD (onnxruntime) dan mel spectrogram (numpy) berjalan di CPU
 }
 H = 228  # tinggi semua kartu langkah
 
@@ -95,14 +96,14 @@ for s in range(1, 4):
     w(f'<text class="sm" x="{tx}" y="{vy + 58}" text-anchor="middle">{s} s</text>')
 
 # 4 VAD
-vx, vy = card(4, XS[3], R1, 278, "Whisper · GPU", "VAD", ["Bagian hening dilewati supaya", "Whisper tidak mengarang kata.", "Isi buffer sendiri tetap utuh."], note="voice activity detection")
+vx, vy = card(4, XS[3], R1, 278, "faster-whisper · CPU", "VAD", ["Bagian hening dilewati supaya", "Whisper tidak mengarang kata.", "Isi buffer sendiri tetap utuh."], note="voice activity detection")
 wave(vx, vx + 88, vy + 32, 20, 3.2, env=lambda t: math.sin(math.pi * t) ** 0.6)
 w(f'<rect x="{vx + 96}" y="{vy + 8}" width="58" height="48" rx="10" fill="#f5f5f7" stroke="#c9c9d3" stroke-width="1.2" stroke-dasharray="4 3"/>')
 w(f'<text class="sm" x="{vx + 125}" y="{vy + 37}" text-anchor="middle">hening</text>')
 wave(vx + 162, vx + 246, vy + 32, 20, 3.0, env=lambda t: math.sin(math.pi * t) ** 0.6)
 
 # 5 Mel spectrogram: sumbu tegak frekuensi, sumbu datar waktu
-vx, vy = card(5, XS[4], R1, 278, "Whisper · GPU", "Mel spectrogram", ["Gambar kekuatan suara per", "frekuensi: 128 mel bins, satu", "kolom tiap 10 ms."])
+vx, vy = card(5, XS[4], R1, 278, "faster-whisper · CPU", "Mel spectrogram", ["Gambar kekuatan suara per", "frekuensi: 128 mel bins, satu", "kolom tiap 10 ms."])
 SHADES = ["#f1f7f4", "#d3f0e2", "#a6e3c7", "#62c99f", "#22a077", "#13704f"]
 mx, mw, mh = vx + 20, 226, 46
 cols, rows = 28, 7
