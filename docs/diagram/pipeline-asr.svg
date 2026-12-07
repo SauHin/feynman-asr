@@ -185,8 +185,8 @@ text{font-family:"Lexend","Lexend Variable",system-ui,sans-serif}
 <rect class="card" x="965" y="42" width="278" height="228" rx="18"/>
 <circle cx="994" cy="71" r="13" fill="#22775b"/>
 <text class="num" x="994" y="75.5">4</text>
-<rect x="1017" y="58" width="118.9" height="26" rx="13" fill="#22775b" fill-opacity="0.12"/>
-<text class="tag" x="1076.5" y="75.5" text-anchor="middle" fill="#22775b">Whisper · GPU</text>
+<rect x="1017" y="58" width="170" height="26" rx="13" fill="#ff9f43" fill-opacity="0.12"/>
+<text class="tag" x="1102" y="75.5" text-anchor="middle" fill="#a15c0b">faster-whisper · CPU</text>
 <text x="981" y="114"><tspan class="tt">VAD</tspan><tspan class="sm" dx="10">voice activity detection</tspan></text>
 <text class="tx" x="981" y="218">Bagian hening dilewati supaya</text>
 <text class="tx" x="981" y="237">Whisper tidak mengarang kata.</text>
@@ -198,8 +198,8 @@ text{font-family:"Lexend","Lexend Variable",system-ui,sans-serif}
 <rect class="card" x="1268" y="42" width="278" height="228" rx="18"/>
 <circle cx="1297" cy="71" r="13" fill="#22775b"/>
 <text class="num" x="1297" y="75.5">5</text>
-<rect x="1320" y="58" width="118.9" height="26" rx="13" fill="#22775b" fill-opacity="0.12"/>
-<text class="tag" x="1379.5" y="75.5" text-anchor="middle" fill="#22775b">Whisper · GPU</text>
+<rect x="1320" y="58" width="170" height="26" rx="13" fill="#ff9f43" fill-opacity="0.12"/>
+<text class="tag" x="1405" y="75.5" text-anchor="middle" fill="#a15c0b">faster-whisper · CPU</text>
 <text x="1284" y="114"><tspan class="tt">Mel spectrogram</tspan><tspan class="sm" dx="10"></tspan></text>
 <text class="tx" x="1284" y="218">Gambar kekuatan suara per</text>
 <text class="tx" x="1284" y="237">frekuensi: 128 mel bins, satu</text>

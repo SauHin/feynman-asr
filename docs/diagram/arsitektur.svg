@@ -142,12 +142,11 @@ text{font-family:"Lexend","Lexend Variable",system-ui,sans-serif}
 <rect class="card" x="936" y="446" width="238" height="126" rx="18"/>
 <use href="#i-gauge" x="952" y="462" width="30" height="30"/>
 <text class="ct" x="992" y="484">Ukur kelancaran</text>
-<circle cx="955" cy="505" r="2.5" fill="#8c8c9c"/>
-<text class="cb" x="966" y="510">kecepatan bicara</text>
-<circle cx="955" cy="525" r="2.5" fill="#8c8c9c"/>
-<text class="cb" x="966" y="530">filler (kayak, gitu)</text>
-<circle cx="955" cy="545" r="2.5" fill="#8c8c9c"/>
-<text class="cb" x="966" y="550">jeda 2 detik ke atas</text>
+<!-- Baris teks sejajar dengan kartu Checklist konsep; tinggi kartu tetap 126 -->
+<circle cx="955" cy="507" r="2.5" fill="#8c8c9c"/>
+<text class="cb" x="966" y="512">kecepatan bicara</text>
+<circle cx="955" cy="528" r="2.5" fill="#8c8c9c"/>
+<text class="cb" x="966" y="533">jeda 2 detik ke atas</text>
 
 <!-- Setinggi kartu Mikrofon sampai Layar live -->
 <rect x="1326" y="286" width="218" height="318" rx="18" fill="#fff" fill-opacity="0.6" stroke="#c9c9d3" stroke-width="1.5" stroke-dasharray="6 6"/>
