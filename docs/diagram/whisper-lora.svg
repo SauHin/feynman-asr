@@ -62,7 +62,9 @@ text{font-family:"Lexend","Lexend Variable",system-ui,sans-serif}
 <text class="t2" x="88" y="260">16 kHz, maks 30 detik</text>
 <path class="ln" d="M224 288V310" marker-end="url(#mg)"/>
 <rect class="card" x="64" y="316" width="320" height="230" rx="18"/>
-<text class="t1" x="88" y="364">Log-Mel</text>
+<circle cx="103" cy="354" r="15" fill="#22775b"/>
+<text x="103" y="360" text-anchor="middle" style="font-size:17px;font-weight:600;fill:#fff">1</text>
+<text class="t1" x="128" y="364">Log-Mel</text>
 <rect x="88" y="384" width="7" height="9.5" rx="1.5" fill="#a6e3c7"/>
 <rect x="88" y="394.5" width="7" height="9.5" rx="1.5" fill="#a6e3c7"/>
 <rect x="88" y="405" width="7" height="9.5" rx="1.5" fill="#62c99f"/>
@@ -338,10 +340,12 @@ text{font-family:"Lexend","Lexend Variable",system-ui,sans-serif}
 <text class="t2" x="88" y="500">128 mel × 3000 frame</text>
 <text class="t3" x="88" y="530">window 25 ms, hop 10 ms</text>
 <rect class="card" x="420" y="54" width="480" height="492" rx="18"/>
-<text class="t1" x="444" y="104">Encoder</text>
-<rect x="574" y="81" width="99.5" height="30" rx="15" fill="#22775b" fill-opacity="0.12"/>
-<text class="tg" x="623.8" y="102" text-anchor="middle">32 blok</text>
-<text class="t3" x="444" y="140">self-attention + MLP, d_model 1280</text>
+<circle cx="459" cy="94" r="15" fill="#22775b"/>
+<text x="459" y="100" text-anchor="middle" style="font-size:17px;font-weight:600;fill:#fff">3</text>
+<text class="t1" x="484" y="104">Encoder</text>
+<rect x="614" y="81" width="99.5" height="30" rx="15" fill="#22775b" fill-opacity="0.12"/>
+<text class="tg" x="663.8" y="102" text-anchor="middle">32 blok</text>
+<text class="t3" x="444" y="140">1 batang hijau = 1 blok Transformer</text>
 <rect x="444" y="172" width="10" height="266" rx="5" fill="url(#gm)" fill-opacity="0.75"/>
 <rect x="442" y="190" width="14" height="14" rx="3.5" fill="url(#gl)"/>
 <rect x="457.5" y="172" width="10" height="266" rx="5" fill="url(#gm)" fill-opacity="0.75"/>
@@ -408,15 +412,19 @@ text{font-family:"Lexend","Lexend Variable",system-ui,sans-serif}
 <rect x="860.5" y="190" width="14" height="14" rx="3.5" fill="url(#gl)"/>
 <path class="ln" d="M660 462V446" marker-end="url(#mg)"/>
 <rect x="444" y="466" width="432" height="44" rx="22" fill="#eef8f3" stroke="#bfe6d4" stroke-width="1.2"/>
-<text class="pill" x="660.0" y="495" text-anchor="middle">2 × Conv1D + GELU: 3000 → 1500</text>
+<text class="pill" x="660.0" y="495" text-anchor="middle">konvolusi: 3000 → 1500 posisi</text>
+<circle cx="472" cy="488" r="15" fill="#22775b"/>
+<text x="472" y="494" text-anchor="middle" style="font-size:17px;font-weight:600;fill:#fff">2</text>
 <path class="ln" d="M384 488H436" marker-end="url(#mg)"/>
 <path class="ln" d="M900 305H940"/>
 <path class="ln" d="M940 212V404"/>
 <rect class="card" x="976" y="54" width="560" height="492" rx="18"/>
-<text class="t1" x="1000" y="104">Decoder</text>
-<rect x="1132" y="81" width="89" height="30" rx="15" fill="#22775b" fill-opacity="0.12"/>
-<text class="tg" x="1176.5" y="102" text-anchor="middle">4 blok</text>
-<text class="t3" x="1235" y="102">large-v3: 32 blok</text>
+<circle cx="1015" cy="94" r="15" fill="#22775b"/>
+<text x="1015" y="100" text-anchor="middle" style="font-size:17px;font-weight:600;fill:#fff">4</text>
+<text class="t1" x="1040" y="104">Decoder</text>
+<rect x="1172" y="81" width="89" height="30" rx="15" fill="#22775b" fill-opacity="0.12"/>
+<text class="tg" x="1216.5" y="102" text-anchor="middle">4 blok</text>
+<text class="t3" x="1275" y="102">large-v3: 32 blok</text>
 <rect x="1000" y="122" width="512" height="44" rx="22" fill="#eef8f3" stroke="#bfe6d4" stroke-width="1.2"/>
 <text class="pill" x="1256.0" y="151" text-anchor="middle">hotwords + teks confirmed sebelumnya</text>
 <path class="ln" d="M1256 168V180" marker-end="url(#mg)"/>
@@ -450,7 +458,9 @@ text{font-family:"Lexend","Lexend Variable",system-ui,sans-serif}
 <path class="ln" d="M940 404H994" marker-end="url(#mg)"/>
 <path class="ln" d="M1256 442V460" marker-end="url(#mg)"/>
 <rect x="1000" y="466" width="512" height="44" rx="22" fill="#eef8f3" stroke="#bfe6d4" stroke-width="1.2"/>
-<text class="pill" x="1256.0" y="495" text-anchor="middle">teks + waktu kata: “jadi backpropagation itu”</text>
+<text class="pill" x="1256.0" y="495" text-anchor="middle">teks + waktu setiap kata</text>
+<circle cx="1028" cy="488" r="15" fill="#22775b"/>
+<text x="1028" y="494" text-anchor="middle" style="font-size:17px;font-weight:600;fill:#fff">5</text>
 <rect class="col" x="40" y="600" width="1520" height="270" rx="26"/>
 <rect x="84" y="628" width="200" height="200" rx="14" fill="#ececf0" stroke="#c9c9d3" stroke-width="1.5"/>
 <use href="#i-lock" x="244" y="636" width="32" height="32"/>
@@ -464,9 +474,10 @@ text{font-family:"Lexend","Lexend Variable",system-ui,sans-serif}
 <text class="t2" x="510" y="704" text-anchor="middle" style="font-weight:600;fill:#6d3fd6">A</text>
 <text class="t3" x="510" y="772" text-anchor="middle">r = 16</text>
 <text class="t3" x="486" y="858" text-anchor="middle">dilatih</text>
-<text class="t1" x="680" y="664">LoRA di q_proj dan v_proj</text>
-<text class="t2" x="680" y="712">W′ = W + (α/r)·B·A dengan r = 16 dan α = 32.</text>
-<text class="t2" x="680" y="754">Kotak ungu: 80 proyeksi di 32 blok encoder dan 4 blok decoder.</text>
+<text class="t1" x="680" y="664">LoRA: hanya tambahan kecil yang dilatih</text>
+<rect x="682" y="697" width="16" height="16" rx="3.5" fill="url(#gl)"/>
+<text class="t2" x="708" y="712">= proyeksi query dan value yang diberi adapter (80 buah).</text>
+<text class="t2" x="680" y="754">Bobot asli W dibekukan. Yang dilatih hanya B dan A (r = 16).</text>
 <text class="t2" x="680" y="796">Dilatih 3.276.800 dari 812.154.880 parameter (0,40%).</text>
 <text class="t2" x="680" y="838">Setelah training, B·A digabung ke W. Arsitektur tidak berubah.</text>
 </svg>
