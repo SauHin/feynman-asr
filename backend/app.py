@@ -95,15 +95,17 @@ def feedback(session: FeedbackRequest) -> gemini.Feedback:
     if not session.transcript.strip():
         raise HTTPException(422, "Transkripnya masih kosong, jadi belum ada yang bisa dianalisis.")
     t = time.perf_counter()
-    record = {"at": datetime.now().isoformat(timespec="seconds"), "model": config.GEMINI_MODEL,
+    record = {"at": datetime.now().isoformat(timespec="seconds"),
               "request": session.model_dump(exclude={"session_id"})}
     try:
         fb = gemini.analyze(session)
     except gemini.GeminiError as e:
         print(f"Gemini gagal: {e}", flush=True)
-        keep_feedback(session.session_id, record | {"duration_s": round(time.perf_counter() - t, 1), "error": str(e)})
+        keep_feedback(session.session_id, record | {"model": getattr(gemini.used, "model", config.GEMINI_MODEL),
+                                                    "duration_s": round(time.perf_counter() - t, 1), "error": str(e)})
         raise HTTPException(502, "Analisis Gemini gagal. Feedback lokal tetap bisa dipakai.") from e
-    keep_feedback(session.session_id, record | {"duration_s": round(time.perf_counter() - t, 1),
+    keep_feedback(session.session_id, record | {"model": getattr(gemini.used, "model", config.GEMINI_MODEL),
+                                                "duration_s": round(time.perf_counter() - t, 1),
                                                 "feedback": fb.model_dump()})
     return fb
 

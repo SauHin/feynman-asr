@@ -5,6 +5,7 @@ Kalau analisis gagal, pemanggil menampilkan feedback lokal saja (metrik kelancar
 """
 import os
 import re
+import threading
 import time
 from pathlib import Path
 from typing import Literal, TypeVar
@@ -238,6 +239,10 @@ def analyze(s: Session) -> Feedback:
     return complete(generate(prompt(s), Reply).feedback(), s.concepts)
 
 
+# Model yang terakhir dipanggil di thread ini, supaya log feedback mencatat model yang benar-benar menjawab.
+used = threading.local()
+
+
 def generate(contents: str, schema: type[T]) -> T:
     """Satu panggilan Gemini dengan output JSON sesuai schema, dicoba ulang dengan backoff."""
     key = os.environ.get("GEMINI_API_KEY")
@@ -253,13 +258,18 @@ def generate(contents: str, schema: type[T]) -> T:
     settings = types.GenerateContentConfig(
         response_mime_type="application/json", response_schema=schema, temperature=config.GEMINI_TEMPERATURE
     )
+    model = config.GEMINI_MODEL
     for attempt in range(config.GEMINI_ATTEMPTS):
+        used.model = model
         try:
-            r = client.models.generate_content(model=config.GEMINI_MODEL, contents=contents, config=settings)
+            r = client.models.generate_content(model=model, contents=contents, config=settings)
             return schema.model_validate_json(r.text or "")
         except (errors.APIError, ValidationError, httpx.TransportError) as e:
             # Kunci API salah atau permintaan ditolak (4xx selain 429) tidak membaik dengan dicoba ulang.
             retry = not isinstance(e, errors.APIError) or e.code == 429 or e.code >= 500
             if not retry or attempt == config.GEMINI_ATTEMPTS - 1:
                 raise GeminiError(f"{type(e).__name__}: {e}") from e
+            if not isinstance(e, ValidationError) and model != config.GEMINI_FALLBACK_MODEL:
+                model = config.GEMINI_FALLBACK_MODEL  # server model utama bermasalah, model lain punya server sendiri
+                continue
             time.sleep(config.GEMINI_BACKOFF_S * 2**attempt)

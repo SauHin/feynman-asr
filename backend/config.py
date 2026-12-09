@@ -49,6 +49,10 @@ CONCEPT_MENTION_SCORE = 85
 # gemini-3.8-flash lebih teliti, tapi sekali butuh 52 detik dan sekali gagal 504 tiga kali karena server sibuk.
 # gemini-3.1-flash-lite berhasil 4 dari 4 kali dalam 10–15 detik, jadi dipakai sebagai model utama.
 GEMINI_MODEL = "gemini-3.1-flash-lite"
+# Cadangan saat model utama error di sisi server, sibuk, timeout, atau kena kuota. Uji 2026-12-08 saat user testing
+# p04: 3.1-flash-lite terus membalas 503, sedangkan 3.5-flash-lite berhasil 3 dari 3 ekstraksi konsep (3,6–6,6 detik)
+# dan 2 dari 2 feedback (10–12 detik) dengan materi phonetics.
+GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
 GEMINI_TEMPERATURE = 0.2
 # Batas waktu satu panggilan. Model yang sedang kelebihan beban kadang tidak menjawab sama sekali.
 GEMINI_TIMEOUT_S = 60.0
