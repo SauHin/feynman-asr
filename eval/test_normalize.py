@@ -11,6 +11,9 @@ def test_number_words_become_digits():
     assert normalize("frame dua puluh lima milidetik, tiap sepuluh") == ["frame", "25", "milidetik", "tiap", "10"]
     assert normalize("dua belas koefisien, tiga puluh sembilan angka") == ["12", "koefisien", "39", "angka"]
     assert normalize("dikali seratus persen") == normalize("dikali 100%")
+    assert normalize("50 ribu rupiah") == normalize("lima puluh ribu rupiah") == normalize("Rp50.000") == ["50000", "rupiah"]
+    assert normalize("Rp50 .000, keluar seratus ribu") == ["50000", "rupiah", "keluar", "100000"]
+    assert normalize("Rp1.000.000") == ["1000000", "rupiah"]
     assert normalize("empat puluh tiga persen") == normalize("43 %")
     assert normalize("seribu dua ratus lima, dua ribu sebelas") == ["1205", "2011"]
     assert normalize("label satu dan nol") == ["label", "1", "dan", "0"]

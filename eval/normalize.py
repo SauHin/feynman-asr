@@ -79,6 +79,10 @@ def numbers_to_digits(toks: list[str]) -> list[str]:
     # Kata seperti "salah satu" ikut jadi "salah 1", tetapi sama di kedua sisi, jadi WER tidak berubah.
     out, i = [], 0
     while i < len(toks):
+        if toks[i].isdigit() and toks[i + 1:i + 2] == ["ribu"]:  # "50 ribu" sama dengan "lima puluh ribu"
+            out.append(str(int(toks[i]) * 1000))
+            i += 2
+            continue
         v, j = _number(toks, i)
         if v is None:
             out.append(toks[i])
@@ -98,6 +102,9 @@ def normalize(text: str) -> list[str]:
     text = re.sub(r"(?<=\w)\s+nya\b", "nya", text)  # "nya" tidak pernah berdiri sendiri
     text = re.sub(r"\b(di|ke|ter|nge|se)\s*-\s*(?=\w)", r"\1", text)
     text = text.replace("%", " persen ")
+    # Whisper menulis "lima puluh ribu rupiah" sebagai "Rp50.000". Titik ribuan dibuang, "rp" jadi "rupiah".
+    text = re.sub(r"(?<=\d)\s*\.(?=\d{3}(?!\d))", "", text)
+    text = re.sub(r"\brp\s*(\d+)", r"\1 rupiah", text)
     text = " ".join(re.sub(r"[^\w\s]", " ", text.replace("-", " ")).split())
     for variant, standard in VARIANTS.items():
         text = re.sub(rf"\b{variant}\b", standard, text)
