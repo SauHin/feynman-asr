@@ -1,2 +1,6 @@
 node_modules
 out
+# Audio berlisensi pihak ketiga dan suara anggota tim: tidak boleh dibagikan sebagai file lepas (audio/LISENSI.md)
+public/iklan/
+public/rekaman/
+public/demo-rekaman/

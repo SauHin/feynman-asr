@@ -1,0 +1,144 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "session": {
+  "topic": "Transformer",
+  "concepts": [
+   {
+    "id": "tokenizer",
+    "name": "Tokenizer",
+    "aliases": [
+     "Tokenisasi"
+    ],
+    "description": "Proses memecah kalimat atau teks menjadi potongan-potongan kecil yang disebut token agar bisa diproses oleh model."
+   },
+   {
+    "id": "embedding",
+    "name": "Embedding",
+    "aliases": [
+     "Word embedding",
+     "Vector representation"
+    ],
+    "description": "Mengubah setiap token menjadi bentuk angka atau vektor sehingga komputer bisa memahami makna kata tersebut."
+   },
+   {
+    "id": "positional-encoding",
+    "name": "Positional encoding",
+    "aliases": [
+     "Positional embedding"
+    ],
+    "description": "Teknik untuk memberikan informasi mengenai urutan atau posisi kata dalam kalimat karena model tidak membaca kata secara berurutan."
+   },
+   {
+    "id": "self-attention",
+    "name": "Self-attention",
+    "aliases": [
+     "Attention mechanism"
+    ],
+    "description": "Mekanisme yang memungkinkan model untuk melihat hubungan antara kata-kata dalam satu kalimat dengan memberikan bobot pada kata yang paling relevan."
+   },
+   {
+    "id": "query-key-value",
+    "name": "Query, Key, Value",
+    "aliases": [
+     "QKV"
+    ],
+    "description": "Tiga vektor yang digunakan dalam mekanisme attention untuk menghitung seberapa besar perhatian yang harus diberikan satu kata terhadap kata lainnya."
+   },
+   {
+    "id": "multi-head-attention",
+    "name": "Multi-head attention",
+    "aliases": [
+     "Multi-head"
+    ],
+    "description": "Menjalankan mekanisme attention secara paralel beberapa kali agar model bisa menangkap berbagai jenis hubungan antar kata secara bersamaan."
+   },
+   {
+    "id": "encoder-decoder",
+    "name": "Encoder-Decoder",
+    "aliases": [
+     "Transformer architecture"
+    ],
+    "description": "Struktur utama transformer yang terdiri dari bagian untuk memahami input dan bagian untuk menghasilkan output."
+   }
+  ],
+  "transcript": "Oke, jadi topik saya transformer. itu arsitektur yang sekarang dipakai di hampir semua large language model. Pertama, kalimat bakal dipecah dulu jadi token sama tokenizer. Tiap token terus diubah jadi vector yang namanya embedding. karena transformer nggak baca kalimat satu per satu kayak RNN, informasi urutan katanya ditambahin lewat positional encoding. Nah, bagian paling penting namanya self-attention. Di sini tiap token ngelihat ke semua token lain buat nentuin mana yang relevan. Caranya tiap token punya tiga vector, yaitu query, key, sama value. Query dari satu token dibandingin sama key dari semua token pakai dot product. Hasilnya jadi attention score. ini terus dimasukin ke softmax. biar jadi weight yang totalnya satu. Terakhir, value dari tiap token dijumlahin sesuai Wate tadi. Jadi model bisa tahu misalnya kata ganti di satu kalimat itu ngerujuk ke kata yang mana. biar bisa nangkep beberapa jenis hubungan sekaligus, attention-nya dijalanin paralel beberapa kali. Ini namanya multi-head attention. Transformer yang asli punya encoder sama decoder. Encoder ngolah input, terus decoder ngehasilin output Put token demi token. Model kayak GPT cuma pakai bagian decoder-nya aja. Ya gitu sih gambaran besar transformer.",
+  "fluency": {
+   "duration": 111.4,
+   "wpm": 101.0,
+   "filler_count": 3,
+   "long_pauses": []
+  }
+ },
+ "feedback": {
+  "concept_coverage": [
+   {
+    "concept_id": "tokenizer",
+    "status": "explained_correct",
+    "evidence": [
+     "kalimat bakal dipecah dulu jadi token sama tokenizer"
+    ]
+   },
+   {
+    "concept_id": "embedding",
+    "status": "explained_correct",
+    "evidence": [
+     "Tiap token terus diubah jadi vector yang namanya embedding"
+    ]
+   },
+   {
+    "concept_id": "positional-encoding",
+    "status": "explained_correct",
+    "evidence": [
+     "informasi urutan katanya ditambahin lewat positional encoding"
+    ]
+   },
+   {
+    "concept_id": "self-attention",
+    "status": "explained_correct",
+    "evidence": [
+     "bagian paling penting namanya self-attention. Di sini tiap token ngelihat ke semua token lain buat nentuin mana yang relevan"
+    ]
+   },
+   {
+    "concept_id": "query-key-value",
+    "status": "explained_correct",
+    "evidence": [
+     "Caranya tiap token punya tiga vector, yaitu query, key, sama value"
+    ]
+   },
+   {
+    "concept_id": "multi-head-attention",
+    "status": "explained_correct",
+    "evidence": [
+     "biar bisa nangkep beberapa jenis hubungan sekaligus, attention-nya dijalanin paralel beberapa kali. Ini namanya multi-head attention"
+    ]
+   },
+   {
+    "concept_id": "encoder-decoder",
+    "status": "explained_correct",
+    "evidence": [
+     "Transformer yang asli punya encoder sama decoder. Encoder ngolah input, terus decoder ngehasilin output Put token demi token"
+    ]
+   }
+  ],
+  "factual_errors": [],
+  "unexplained_jargon": [
+   {
+    "term": "dot product",
+    "evidence": "Query dari satu token dibandingin sama key dari semua token pakai dot product."
+   },
+   {
+    "term": "softmax",
+    "evidence": "Hasilnya jadi attention score. ini terus dimasukin ke softmax."
+   }
+  ],
+  "strengths": [
+   "Kamu menjelaskan alur kerja transformer secara runtut dari awal input token hingga menjadi output.",
+   "Analogi dan contoh penggunaan seperti GPT dan penentuan kata ganti sangat membantu pemahaman."
+  ],
+  "improvements": [
+   "Sebaiknya jelaskan sedikit secara sederhana apa itu softmax dan dot product agar orang awam lebih paham."
+  ],
+  "simplicity_note": "Penjelasan kamu sudah cukup mudah dipahami berkat alur yang terstruktur, meskipun ada beberapa istilah matematika seperti dot product dan softmax yang belum dijelaskan."
+ }
+}

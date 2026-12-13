@@ -178,9 +178,10 @@ export function Pill({ children, bg = C.go, edge = C.goEdge, color = '#fff', siz
   )
 }
 
-// Efek suara satu kali di frame `at` (lokal di Sequence tempat ia dipasang).
-export const Sfx = ({ at, name, volume = 0.6 }: { at: number; name: string; volume?: number }) => (
-  <Sequence from={Math.round(at)} durationInFrames={useVideoConfig().fps * 3} layout="none">
-    <Html5Audio src={staticFile(`sfx/${name}.wav`)} volume={volume} />
+// Efek suara satu kali di frame `at` (lokal di Sequence tempat ia dipasang). src menimpa sfx/<name>.wav,
+// rate menggeser nada (hanya saat render), seconds memanjangkan bunyi seperti riser atau suasana ruang.
+export const Sfx = ({ at, name, src, volume = 0.6, rate = 1, seconds = 3 }: { at: number; name: string; src?: string; volume?: number; rate?: number; seconds?: number }) => (
+  <Sequence from={Math.round(at)} durationInFrames={Math.round(useVideoConfig().fps * seconds)} layout="none">
+    <Html5Audio src={staticFile(src ?? `sfx/${name}.wav`)} volume={volume} toneFrequency={rate} />
   </Sequence>
 )

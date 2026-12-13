@@ -2,8 +2,8 @@ import { AbsoluteFill, Easing, interpolateColors, random, Sequence, useCurrentFr
 import { Empur, type Cue } from '../empur'
 import { Dust, ease, exitUp, Goo, Grain, Hit, jump, Letters, mix, Rise, spr, useBass, useT } from './kit'
 
-// Pembuka showreel: masalah belajar (lambat, satu kartu per dua detik), titik balik "Coba jelasin.",
-// lalu pertanyaan yang dijawab oleh kelahiran Empur di papan tulis.
+// Pembuka iklan: masalah belajar (lambat, sekitar 2,4 detik per kartu, hanya efek suara), titik balik
+// "Coba jelasin." tempat musik masuk, lalu pertanyaan yang dijawab oleh kelahiran Empur di papan tulis.
 
 // Warna badan Empur kuning di titik zoom, tempat adegan setup mulai.
 export const DIVE_COLOR = '#FFC624'
@@ -30,89 +30,78 @@ const pulse = (t: number, at: number, dur: number) => (t > at && t < at + dur ? 
 
 // ---------- Masalah ----------
 
-// Tiga kartu pertama bersemangat (berdenyut di setiap ketukan), "Pas ujian…" melambat, lagu berhenti,
-// lalu "blank." langsung muncul dan hurufnya rontok dalam hening.
-const ENERGY_END = 6
-const BLANK = 8.4
-const SHATTER = 9.0
-const CARDS = [0, 2, 4, 6, BLANK, 10]
+// Tiga kartu pertama menghantam satu per satu tanpa musik, "Pas ujian…" melambat ditemani detak jam,
+// lalu "blank." langsung muncul dan hurufnya rontok dalam hening. Musik baru masuk di "Coba jelasin.".
+const CARDS = [0, 2.4, 4.8, 7.2]
+const BLANK = 9.9
+const SHATTER = 10.5
+export const EXPLAIN = 12.18
+export const PROBLEM_SECONDS = EXPLAIN + 4.05
+const ENERGY_END = CARDS[3]
 // Waktu tiap huruf "Pas ujian…" diketik: jaraknya makin lebar, seperti tempo yang melambat.
-const TYPE_AT = Array.from('Pas ujian…', (_, i) => 6.15 + i * 0.08 + (0.028 * i * (i - 1)) / 2)
+const TYPE_AT = Array.from('Pas ujian…', (_, i) => 7.35 + i * 0.08 + (0.028 * i * (i - 1)) / 2)
 
 export function Problem() {
   const t = useT()
   const frame = useCurrentFrame()
-  const card = CARDS.findLastIndex((c) => c <= t)
+  const card = [...CARDS, BLANK, EXPLAIN].findLastIndex((c) => c <= t)
   const center = { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' } as const
-  // Denyut ketukan: teks membesar sedikit di setiap kick, layar bergetar saat kartu menghantam.
-  const kick = t < ENERGY_END ? Math.exp(-(t % 0.5) * 12) : 0
+  // Layar bergetar dan berkilat saat kartu menghantam. Tidak ada denyut ketukan, karena musik belum masuk.
   const hit = CARDS.slice(0, 3).findLast((c) => c <= t) ?? 0
   const shake = t < ENERGY_END ? 16 * Math.max(0, 1 - (t - hit) / 0.25) : 0
   const sx = (random(`sx${frame}`) - 0.5) * shake
   const sy = (random(`sy${frame}`) - 0.5) * shake
-  const pulse = (from: number) => ({ transform: `translate(${sx}px, ${sy}px) scale(${1 + 0.03 * (t - from) + 0.035 * kick})` })
+  const pulse = (from: number) => ({ transform: `translate(${sx}px, ${sy}px) scale(${1 + 0.025 * (t - from)})` })
   const bg = ['#ffffff', '#FFD84D', INK, '#ffffff', '#ffffff', '#ffffff'][card]
   const flash = t < ENERGY_END ? 0.4 * Math.max(0, 1 - (t - hit) / 0.16) : 0
   return (
-    <AbsoluteFill style={{ background: card === 3 ? interpolateColors(t, [7, 8.3], ['#ffffff', '#e6e6ec']) : bg }}>
-      {t < ENERGY_END && <BeatRings t={t} color={card === 1 ? '#ffffff' : '#FFD84D'} />}
+    <AbsoluteFill style={{ background: card === 3 ? interpolateColors(t, [8.2, 9.5], ['#ffffff', '#e6e6ec']) : bg }}>
       {card === 0 && (
         <div style={{ ...center, ...pulse(0) }}>
           <Letters text="Baca slide." t={t} at={0.15} size={300} mode="slam" stagger={0.045} weight={[900, 800]} />
         </div>
       )}
       {card === 1 && (
-        <div style={{ ...center, ...pulse(2) }}>
-          <Letters text="Hafalin." t={t} at={2.0} size={310} mode="drop" stagger={0.05} weight={[400, 800]} />
+        <div style={{ ...center, ...pulse(CARDS[1]) }}>
+          <Letters text="Hafalin." t={t} at={CARDS[1]} size={310} mode="drop" stagger={0.05} weight={[400, 800]} />
         </div>
       )}
       {card === 2 && (
-        <div style={{ ...center, ...pulse(4) }}>
+        <div style={{ ...center, ...pulse(CARDS[2]) }}>
           {[0.1, 0.18, 0.3].map((o, i) => (
-            <div key={i} style={{ position: 'absolute', opacity: o * ease(t, [4.1, 4.3]), transform: `translateX(${(-110 + i * 36) * (1 - 0.7 * ease(t, [4.2, 5.6]))}px)` }}>
+            <div key={i} style={{ position: 'absolute', opacity: o * ease(t, [CARDS[2] + 0.1, CARDS[2] + 0.3]), transform: `translateX(${(-110 + i * 36) * (1 - 0.7 * ease(t, [CARDS[2] + 0.2, CARDS[2] + 1.6]))}px)` }}>
               <Letters text="Baca lagi." t={99} at={0} size={290} color="#fff" />
             </div>
           ))}
-          <Letters text="Baca lagi." t={t} at={4.0} size={290} mode="slam" stagger={0.04} color="#fff" weight={[900, 800]} />
+          <Letters text="Baca lagi." t={t} at={CARDS[2]} size={290} mode="slam" stagger={0.04} color="#fff" weight={[900, 800]} />
         </div>
       )}
       {card === 3 && <Typing t={t} />}
       {card === 4 && <Blank t={t} />}
       {card === 5 && <Explain t={t} />}
       <AbsoluteFill style={{ background: '#fff', opacity: flash }} />
-      <AbsoluteFill style={{ background: 'radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.6) 100%)', opacity: card === 3 ? ease(t, [6.5, 8.3], [0, 0.55]) : 0 }} />
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.6) 100%)', opacity: card === 3 ? ease(t, [7.7, 9.5], [0, 0.55]) : 0 }} />
       <AbsoluteFill style={{ background: '#000', opacity: ease(t, [0, 0.3], [1, 0]) }} />
 
-      <Hit at={0.15} name="swish" volume={0.4} />
-      <Hit at={2.0} name="whoosh" volume={0.35} />
+      <Hit at={0} name="ruang" volume={0.12} seconds={EXPLAIN + 0.5} />
+      <Hit at={0.15} name="hantam" volume={0.55} />
+      <Hit at={0.2} name="kertas" volume={0.45} />
+      <Hit at={CARDS[1]} name="jatuh" volume={0.45} />
       {Array.from('Hafalin.', (_, i) => (
-        <Hit key={`d${i}`} at={2.0 + 0.05 * i + 0.2} name="tap" volume={0.22} />
+        <Hit key={`d${i}`} at={CARDS[1] + 0.05 * i + 0.2} name="ketuk" volume={0.16} rate={1 + 0.03 * i} />
       ))}
-      <Hit at={4.0} name="swish" volume={0.4} />
+      <Hit at={CARDS[2]} name="hantam" volume={0.5} rate={0.94} />
+      <Hit at={CARDS[2] + 0.05} name="kertas" volume={0.4} />
+      <Hit at={CARDS[3]} name="jam" volume={0.4} seconds={BLANK - CARDS[3]} />
       {TYPE_AT.map((s, i) => (
-        <Hit key={`k${i}`} at={s} name={`key${(i % 3) + 1}`} volume={0.4 - 0.02 * i} />
+        <Hit key={`k${i}`} at={s} name="ketik" volume={0.34 - 0.018 * i} rate={1 - 0.015 * i} />
       ))}
-      <Hit at={BLANK} name="pop" volume={0.85} />
-      <Hit at={SHATTER} name="bonk" volume={0.6} />
-      <Hit at={10.0} name="ripple" volume={0.5} />
-      <Hit at={11.9} name="sparkle" volume={0.3} />
-      <Hit at={13.55} name="swoosh" volume={0.45} />
+      <Hit at={BLANK} name="blank" volume={0.7} />
+      <Hit at={SHATTER} name="pecah" volume={0.45} />
+      <Hit at={EXPLAIN} name="riak" volume={0.4} />
+      <Hit at={EXPLAIN + 1.9} name="kilau" volume={0.3} />
+      <Hit at={EXPLAIN + 3.75} name="whoosh" volume={0.45} />
     </AbsoluteFill>
-  )
-}
-
-// Cincin yang memancar dari tengah di setiap ketukan.
-function BeatRings({ t, color }: { t: number; color: string }) {
-  const beat = Math.floor(t / 0.5)
-  return (
-    <>
-      {[beat, beat - 1].map((b) => {
-        const u = (t - b * 0.5) / 0.9
-        if (b < 0 || u > 1) return null
-        const r = 160 + 900 * Easing.bezier(0.16, 1, 0.3, 1)(u)
-        return <div key={b} style={{ position: 'absolute', left: 960 - r, top: 540 - r, width: 2 * r, height: 2 * r, borderRadius: '50%', border: `${10 * (1 - u)}px solid ${color}`, opacity: 0.5 * (1 - u) }} />
-      })}
-    </>
   )
 }
 
@@ -130,8 +119,8 @@ function Typing({ t }: { t: number }) {
         fontSize: 240,
         fontWeight: 750,
         letterSpacing: '-0.04em',
-        color: interpolateColors(t, [7, 8.3], [INK, '#5c5c6e']),
-        transform: `scale(${1 + 0.06 * ease(t, [6, 8.4], [0, 1], (u) => u)})`,
+        color: interpolateColors(t, [8.2, 9.5], [INK, '#5c5c6e']),
+        transform: `scale(${1 + 0.06 * ease(t, [CARDS[3], BLANK], [0, 1], (u) => u)})`,
       }}
     >
       <span>{text.slice(0, n)}</span>
@@ -174,8 +163,9 @@ function Blank({ t }: { t: number }) {
 // Titik balik: kursor menjadi gelombang suara, "Coba jelasin." bertahan, lalu alasannya muncul.
 // Di akhir, puncak gelombang meletup jadi cairan papan tulis yang memenuhi layar.
 function Explain({ t }: { t: number }) {
-  const width = ease(t, [10.0, 10.35], [16, 1100])
-  const amp = ease(t, [10.2, 10.6], [0, 1]) * (1 + 0.15 * Math.sin(t * 14))
+  const E = EXPLAIN
+  const width = ease(t, [E, E + 0.35], [16, 1100])
+  const amp = ease(t, [E + 0.2, E + 0.6], [0, 1]) * (1 + 0.15 * Math.sin(t * 14))
   const pts = Array.from({ length: 121 }, (_, i) => {
     const x = -0.5 + i / 120
     const env = Math.cos(x * Math.PI) ** 2
@@ -185,18 +175,18 @@ function Explain({ t }: { t: number }) {
   return (
     <>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 230, display: 'flex', justifyContent: 'center' }}>
-        <Letters text="Coba jelasin." t={t} at={10.35} size={180} mode="rise" stagger={0.04} weight={[300, 800]} />
+        <Letters text="Coba jelasin." t={t} at={E + 0.35} size={180} mode="rise" stagger={0.04} weight={[300, 800]} />
       </div>
       <svg width="1920" height="1080" style={{ position: 'absolute', inset: 0 }}>
         <polyline points={pts.join(' ')} fill="none" stroke="#22775b" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 780, display: 'flex', justifyContent: 'center' }}>
-        <Rise text="Kalau bisa jelasin, kamu beneran paham." t={t} at={11.9} size={62} weight={600} color="#22775b" stagger={0.07} />
+        <Rise text="Kalau bisa jelasin, kamu beneran paham." t={t} at={E + 1.9} size={62} weight={600} color="#22775b" stagger={0.07} />
       </div>
       <Goo blur={30}>
         {Array.from({ length: 9 }, (_, k) => {
           const d = Math.abs(k - 4) * 0.055
-          const r = ease(t, [13.55 + d, 14.0], [0, 1500], Easing.bezier(0.55, 0, 0.75, 0.6))
+          const r = ease(t, [E + 3.55 + d, E + 4.0], [0, 1500], Easing.bezier(0.55, 0, 0.75, 0.6))
           const [x, y] = [960 + (k - 4) * 125, 620 + (k % 2 ? -1 : 1) * 70 * Math.min(1, Math.abs(k - 4))]
           return <div key={k} style={{ position: 'absolute', left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: '50%', background: '#183b2b' }} />
         })}
@@ -214,6 +204,7 @@ const STRETCH = 2.75
 const SWAP = 3.45
 export const DROP = 4.0
 const DIVE: [number, number] = [6.8, 7.95]
+export const REVEAL_SECONDS = 8.05
 
 export function Reveal() {
   const t = useT()
@@ -271,7 +262,7 @@ export function Reveal() {
               <Letters text="Empur" t={t} at={DROP + 0.25} size={340} mode="drop" stagger={0.06} color="#fff" weight={[900, 820]} />
             </div>
             <div style={{ position: 'absolute', left: 240, top: 720, width: 1500 }}>
-              <Rise text="Partner belajar yang mendengarkan penjelasanmu." t={t} at={DROP + 1.1} size={56} weight={500} color="rgba(255,255,255,0.9)" stagger={0.06} />
+              <Rise text="Teman belajar yang menyimak penjelasanmu." t={t} at={DROP + 1.1} size={56} weight={500} color="rgba(255,255,255,0.9)" stagger={0.06} />
             </div>
           </>
         )}
@@ -317,19 +308,22 @@ export function Reveal() {
       <Grain opacity={0.12 - 0.05 * lit} />
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.5) 100%)', opacity: 1 - lit }} />
 
-      {TAPS.map((s) => (
-        <Hit key={s} at={s} name="tap" volume={0.85} />
+      {TAPS.map((s, i) => (
+        <Hit key={s} at={s} name="ketuk" volume={0.7} rate={1 + 0.1 * i} />
       ))}
-      <Hit at={STRETCH} name="stretch" volume={0.55} />
-      <Hit at={SWAP + 0.05} name="pop" volume={0.6} />
-      <Hit at={SWAP + 0.2} name="boing" volume={0.45} />
-      <Hit at={DROP + 0.05} name="swish" volume={0.45} />
+      {/* Riser berakhir tepat di drop, saat groove lagu masuk. */}
+      <Hit at={DROP} name="riser" volume={0.45} />
+      <Hit at={STRETCH} name="regang" volume={0.4} />
+      <Hit at={SWAP + 0.05} name="pop" volume={0.55} />
+      <Hit at={SWAP + 0.2} name="pop" volume={0.35} rate={1.25} />
+      <Hit at={DROP} name="drop" volume={0.7} />
+      <Hit at={DROP + 0.3} name="whoosh" volume={0.4} />
       {[0, 1, 2, 3, 4].map((i) => (
-        <Hit key={i} at={DROP + 0.45 + i * 0.06} name="tap" volume={0.3} />
+        <Hit key={i} at={DROP + 0.45 + i * 0.06} name="ketuk" volume={0.2} rate={1 + 0.08 * i} />
       ))}
-      <Hit at={DROP + 0.55} name="land" volume={0.6} />
-      <Hit at={DROP + 0.57} name="confetti" volume={0.4} />
-      <Hit at={DIVE[0]} name="swoosh" volume={0.5} />
+      <Hit at={DROP + 0.55} name="mendarat" volume={0.5} />
+      <Hit at={DROP + 0.57} name="konfeti" volume={0.4} />
+      <Hit at={DIVE[0] + 0.7} name="whoosh" volume={0.5} />
     </AbsoluteFill>
   )
 }
