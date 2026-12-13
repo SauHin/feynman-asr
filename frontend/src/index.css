@@ -196,13 +196,6 @@
   animation: drop-shake 360ms ease-in-out;
 }
 
-/* Filler di transkrip: garis bawah bergelombang merah muda, beda bentuk dengan garis istilah. */
-.chalk-filler {
-  text-decoration: underline wavy #ff93ae;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-}
-
 /* Baris konsep tertulis satu per satu dari kiri, seperti kapur di papan. */
 @keyframes write-in {
   from {
