@@ -119,6 +119,14 @@ def test_rakit_waits_for_checked_segments_then_writes_labels(workspace, monkeypa
                         {"concept_id": "semaphore", "name": "Semaphore", "first_mention_s": ""}]
     assert "tidak ditemukan: Semaphore" in capsys.readouterr().out
 
+    (out / "sebutan.txt").write_text("semaphore: supaya aman\n", encoding="utf-8")
+    cek_rekaman.rakit(meta)
+    with open(workspace / f"{fid}.concepts.csv", encoding="utf-8") as f:
+        assert list(csv.DictReader(f))[1]["first_mention_s"] == "4.50"
+    (out / "sebutan.txt").write_text("semafor: supaya aman\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="semafor"):
+        cek_rekaman.rakit(meta)
+
 
 def test_rakit_set_a_writes_the_checked_reference_for_every_mic(workspace):
     meta = {"A_p01_gan_earphone_lab": row("A", "p01", "gan", "earphone"),

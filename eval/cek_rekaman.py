@@ -5,6 +5,7 @@ Hasil kerja ada di eval/data/cek/<file_id>/ (tidak di-commit):
     segments.csv            satu baris per potongan: file, status, note, text, start, end (+ asr_text untuk Set A)
     terms.txt              Set B saja: istilah teknis yang diucapkan
     words.json              Set B saja: waktu kata dari draf, untuk menghitung waktu sebutan konsep
+    sebutan.txt             Set B, opsional: "concept_id: sebutan" kalau konsep diucapkan beda dari nama/alias
 
 Set A: text berisi kalimat naskah, status "cek" kalau ASR jauh berbeda dari naskah. Hanya satu mic per bacaan
 yang dicek (earphone kalau ada), karena semua mic merekam bacaan yang sama.
@@ -190,6 +191,18 @@ def phrases(concept: dict) -> list[str]:
     return [concept["name"], *concept.get("aliases", [])]
 
 
+def other_mentions(path: Path, ids: set[str]) -> dict[str, list[str]]:
+    """sebutan.txt (opsional): baris "concept_id: sebutan" untuk konsep yang diucapkan dengan bentuk lain."""
+    extra = {}
+    if path.exists():
+        for line in filter(str.strip, path.read_text(encoding="utf-8").splitlines()):
+            cid, _, phrase = (x.strip() for x in line.partition(":"))
+            if cid not in ids or not phrase:
+                raise ValueError(f"{path}: baris {line!r} tidak dikenali. Konsep yang ada: {', '.join(sorted(ids))}")
+            extra.setdefault(cid, []).append(phrase)
+    return extra
+
+
 def problems(fid: str) -> list[str]:
     """Potongan yang belum selesai dicek."""
     out = CEK / fid
@@ -237,9 +250,11 @@ def rakit(meta: dict) -> int:
                                                           encoding="utf-8")
             words = [tuple(w) for w in json.loads((out / "words.json").read_text(encoding="utf-8"))]
             timed = [x for r in segs for x in word_times(r["text"], float(r["start"]), float(r["end"]), words)]
+            concepts = session_concepts(meta[fid])
+            extra = other_mentions(out / "sebutan.txt", {c["id"] for c in concepts})
             rows, unsaid = [], []
-            for c in session_concepts(meta[fid]):
-                t = first_mention(timed, phrases(c))
+            for c in concepts:
+                t = first_mention(timed, phrases(c) + extra.get(c["id"], []))
                 rows.append({"concept_id": c["id"], "name": c["name"],
                              "first_mention_s": "" if t is None else f"{t:.2f}"})
                 if t is None:
