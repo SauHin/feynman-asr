@@ -4,6 +4,8 @@
 
 Konfigurasi final berubah menjadi `large-v3-turbo` dengan hotwords, tanpa fine-tuning. Alasannya, WER `turbo-ft` lebih tinggi di Set A dan Set B, sedangkan hasil checklist keduanya sama. Di Set B, yang paling mirip pemakaian nyata, WER `large-v3-turbo` dengan hotwords 7,7–7,8%, `turbo-ft` dengan hotwords 9,9%, dan baseline `small` 16,3%. Kedua konfigurasi dengan hotwords menangkap 52 dari 52 konsep checklist. `turbo-ft` masih unggul di term recall (84,7% dibanding 81,8–82,3%) dan latency confirmed p90 (2,89–2,90 dibanding 3,86–4,17 detik).
 
+Dengan konfigurasi final, WER mic earphone 5,3% dan WER mic laptop 7,7–8,4%. Di mic earphone, konfigurasi final juga lebih akurat dari `turbo-ft` dengan hotwords (7,0%).
+
 ## Setup
 
 | Item | Nilai |
@@ -18,11 +20,11 @@ Konfigurasi final berubah menjadi `large-v3-turbo` dengan hotwords, tanpa fine-t
 | Konfigurasi dasar | Nilai bawaan `backend/config.py` di commit `6308b45`: `int8_float16`, beam 5, bahasa `id`, temperature 0,0 lalu 0,2, VAD aktif, dan interval inference 1 detik. Working tree juga memuat perubahan fallback Gemini yang belum di-commit. Perubahan itu tidak menyentuh setelan ASR. Model selalu dipilih dengan `--set ASR_MODEL=...` |
 | Hotwords Set A | Dengan `--terms`, `eval/replay.py` mengirim daftar istilah naskah sebagai daftar konsep, lalu backend memakainya sebagai hotwords. Tanpa `--terms`, tidak ada hotwords |
 | Hotwords Set B | Setiap rekaman diputar dengan daftar konsep sesinya sendiri (`--concepts eval/data/sesi/<sesi>.json`), jadi checklist selalu berjalan. `--set ASR_HOTWORDS=True` atau `False` menentukan apakah nama dan alias konsep juga menjadi hotwords |
-| Hardware | RTX 3050 Laptop 6 GB, driver 566.24, charger tersambung, mode Performance. Clock GPU p50 per rekaman 1.740–1.755 MHz di semua run |
+| Hardware | RTX 3050 Laptop 6 GB, driver 566.24, charger tersambung, mode Performance. Clock GPU p50 per rekaman 1.732–1.755 MHz di semua run |
 | Software | Python 3.12.4, faster-whisper 1.2.1, CTranslate2 4.8.2, jiwer 4.0.0 |
 | Metrik | `eval/metrics.py` dan `eval/e7.py`. WER dihitung di level korpus. Latency adalah median dan P90 semua kata dalam satu run. VRAM adalah memory.used GPU tertinggi selama replay dikurangi memory.used sebelum model dimuat |
 
-Setiap kondisi dijalankan dua kali. Kondisi yang konfigurasinya sama persis tidak dijalankan ulang. E2 tanpa hotwords memakai run E1 `large-v3-turbo`, dan sel `large-v3-turbo` di E8 Set A memakai run E1 dan E2. E3 menjalankan kedua mic dalam run yang sama.
+Setiap kondisi dijalankan dua kali. Kondisi yang konfigurasinya sama persis tidak dijalankan ulang. E2 tanpa hotwords memakai run E1 `large-v3-turbo`, dan sel `large-v3-turbo` di E8 Set A memakai run E1 dan E2. E3 `turbo-ft` menjalankan kedua mic dalam run yang sama. E3 konfigurasi final hanya menjalankan mic earphone. Mic laptop dengan konfigurasi itu sama persis dengan run E2 dengan hotwords.
 
 Jalannya run:
 
@@ -30,7 +32,8 @@ Jalannya run:
 2. Putaran 1 mulai pukul 01.25. Set B selesai pukul 02.58, lalu E1 dan E2 selesai pukul 04.11.
 3. Pukul 04.25, Windows Update me-restart laptop untuk memasang KB5143579. Run `e8-ft-1` terhenti di tengah jalan.
 4. Mulai pukul 07.34, skrip lanjutan menjalankan ulang `e8-ft-1` dari awal, lalu sisa putaran 1, seluruh putaran 2, dan E7. Semua selesai pukul 12.45 tanpa panggilan yang gagal.
-5. Jadi run 1 untuk Set B, E1, dan E2 berjalan malam hari, sedangkan run lainnya berjalan pagi sampai siang. Dampaknya dibahas di [Batasan](#batasan).
+5. Setelah semua run selesai, keputusan E8 berubah. Karena itu, E3 dijalankan lagi dengan konfigurasi final pukul 15.30–16.07, hanya untuk mic earphone. Tidak ada panggilan yang gagal.
+6. Jadi run 1 untuk Set B, E1, dan E2 berjalan malam hari, dan run E3 konfigurasi final berjalan sore hari. Run lainnya berjalan pagi sampai siang. Dampaknya dibahas di [Batasan](#batasan).
 
 ## E1: ukuran model (T1)
 
@@ -114,22 +117,40 @@ Angka adalah gabungan dua run Set A dengan mic laptop. Angka dalam kurung adalah
 
 ## E3: jenis mic (T3)
 
-Mic earphone tetap lebih akurat, tetapi selisihnya mengecil. Dengan `turbo-ft` dan hotwords, WER earphone 7,0% dan WER mic laptop 9,6% di kedua run.
+Mic earphone lebih akurat. Dengan konfigurasi final, WER earphone 5,3% di kedua run, sedangkan WER mic laptop 7,7–8,4%.
 
 | Mic | Run | WER | CER | Term recall | Error istilah / lain | Confirmed p50 / p90 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Laptop | 1 | 9,6% | 4,3% | 303/346 (87,6%) | 10,0% / 8,2% | 2,14 / 3,37 dtk |
-| Laptop | 2 | 9,6% | 4,3% | 303/346 (87,6%) | 10,0% / 8,2% | 2,15 / 3,45 dtk |
-| Earphone | 1 | 7,0% | 2,9% | 315/346 (91,0%) | 6,3% / 6,2% | 2,05 / 2,67 dtk |
-| Earphone | 2 | 7,0% | 2,9% | 315/346 (91,0%) | 6,3% / 6,2% | 2,05 / 2,68 dtk |
+| Laptop | 1 | 7,7% | 3,6% | 299/346 (86,4%) | 10,6% / 5,9% | 2,16 / 3,37 dtk |
+| Laptop | 2 | 8,4% | 4,1% | 296/346 (85,5%) | 11,7% / 5,9% | 2,16 / 3,41 dtk |
+| Earphone | 1 | 5,3% | 2,2% | 317/346 (91,6%) | 6,5% / 4,0% | 2,11 / 2,91 dtk |
+| Earphone | 2 | 5,3% | 2,2% | 317/346 (91,6%) | 6,5% / 4,0% | 2,10 / 2,90 dtk |
 
-1. Dari mic laptop ke earphone, WER turun 2,6 poin (209 menjadi 153 error). Di 12-04, selisihnya 7,8 poin.
-2. Selisih itu hampir seluruhnya datang dari p01 dan p03. WER p01 turun dari 13,1% ke 6,1%, dan p03 dari 13,6% ke 6,4%. Untuk p02, p04, dan p05, WER kedua mic hampir sama: 6,3% dan 6,5%, 7,6% dan 7,8%, serta 8,1% dan 8,1%.
-3. p04 juga merekam di ruang diskusi, tetapi tidak mendapat keuntungan dari earphone. Jadi noise ruangan saja belum menjelaskan selisih ini. Penyebabnya belum dicek.
-4. Term recall earphone 91,0%, sedangkan mic laptop 87,6%. Earphone lebih tinggi untuk p01, p02, dan p03, tetapi lebih rendah untuk p04 dan p05. Per topik, WER earphone lebih rendah di empat topik. Di cpu-scheduling, mic laptop lebih rendah (8,1% dibanding 9,1%).
-5. Latency confirmed p90 earphone juga lebih rendah, 2,67–2,68 detik dibanding 3,37–3,45 detik. Penyebabnya belum dicek.
-6. Mic laptop di E3 memberi akurasi yang sama persis dengan run E8 (209 error, 303/346). Jadi `turbo-ft` dengan hotwords memberi akurasi yang sama di empat run.
-7. E3 memakai `turbo-ft` dengan hotwords, konfigurasi final saat run dimulai. Konfigurasi final baru belum diukur di E3.
+Baris mic laptop adalah run E2 dengan hotwords (`e2-turbo-terms-1` dan `-2`). Baris earphone berasal dari run `e3-turbo-terms-1` dan `-2`.
+
+1. Dari mic laptop ke earphone, WER turun 2,4–3,1 poin (169 dan 183 error menjadi 115 error). Pengaruh ini sedikit lebih besar daripada hotwords, yang menurunkan WER 1,3–2,0 poin di E2.
+2. Error istilah dan error token lain sama-sama turun. Error istilah turun dari 10,6–11,7% ke 6,5%, dan error token lain dari 5,9% ke 4,0%.
+3. Selisih WER datang dari p01, p03, dan p05. WER p01 turun dari 14,4% ke 6,1%, p03 dari 12,1% ke 6,7%, dan p05 dari 6,0% ke 3,1%. Untuk p02, WER kedua mic hampir sama (3,7% dan 3,9%).
+4. p04 justru lebih buruk dengan earphone, 7,1% dibanding 5,2% (30 dan 22 error). p04 merekam di ruang diskusi seperti p01 dan p03, jadi noise ruangan saja belum menjelaskan pola ini. Penyebabnya belum dicek.
+5. Term recall earphone 91,6%, sedangkan mic laptop 85,5–86,4%. Earphone lebih tinggi untuk p01–p04 dan sama untuk p05. WER earphone lebih rendah di kelima topik, tetapi di word-error-rate selisihnya hanya 0,2 poin.
+6. Latency confirmed p90 earphone juga lebih rendah, 2,90–2,91 detik dibanding 3,37–3,41 detik. Arahnya sama dengan E3 `turbo-ft`, yang mengukur kedua mic dalam run yang sama. Penyebabnya belum dicek.
+7. Kedua run earphone memberi akurasi yang sama persis (115 error). Di mic laptop, kedua run berbeda 14 error, dan semuanya dari p05 (22 dan 36 error).
+
+E3 juga dijalankan dengan `turbo-ft` dan hotwords, konfigurasi final saat uji ulang dimulai. Kedua mic diukur dalam run yang sama (`e3-ft-terms-1` dan `-2`).
+
+| Konfigurasi | Mic | WER | Term recall | Confirmed p90 |
+| --- | --- | --- | --- | --- |
+| `large-v3-turbo` + hotwords (final) | Laptop | 7,7–8,4% | 85,5–86,4% | 3,37–3,41 dtk |
+| `large-v3-turbo` + hotwords (final) | Earphone | 5,3% | 91,6% | 2,90–2,91 dtk |
+| `turbo-ft` + hotwords | Laptop | 9,6% | 87,6% | 3,37–3,45 dtk |
+| `turbo-ft` + hotwords | Earphone | 7,0% | 91,0% | 2,67–2,68 dtk |
+
+1. Konfigurasi final lebih akurat di kedua mic. Di mic earphone, WER-nya 5,3% dibanding 7,0% (115 dan 153 error). Jadi keputusan E8 juga berlaku di mic earphone.
+2. Di mic earphone, term recall konfigurasi final juga lebih tinggi (91,6% dibanding 91,0%). Di mic laptop, term recall `turbo-ft` yang lebih tinggi.
+3. Selisih antar-mic hampir sama: 2,4–3,1 poin untuk konfigurasi final dan 2,6 poin untuk `turbo-ft`. `turbo-ft` hanya dilatih dengan rekaman mic laptop, tetapi selisih antar-mic-nya tidak lebih kecil.
+4. Pembicara yang diuntungkan earphone berbeda. Dengan `turbo-ft`, keuntungannya hanya ada di p01 dan p03, dan WER p05 sama di kedua mic (8,1%).
+5. Latency confirmed p90 `turbo-ft` di mic earphone sedikit lebih rendah, 2,67–2,68 detik dibanding 2,90–2,91 detik.
+6. Mic laptop di E3 `turbo-ft` memberi akurasi yang sama persis dengan run E8 (209 error, 303/346).
 
 ## Set B
 
@@ -240,7 +261,7 @@ TP adalah konsep yang tercentang dan memang disebut. FP adalah konsep yang terce
 2. Akurasi Set A naik karena data baru lebih mudah dikenali. WER `large-v3-turbo` turun dari 17,1% ke 9,7%. WER p01 dan p03 tetap 17,8% dan 14,1%, karena rekamannya sama. p02 baru, p04, dan p05 memberi 4,3%, 7,2%, dan 6,4%.
 3. Keputusan E1 dan E2 tidak berubah. `large-v3-turbo` tetap model terbaik, dan hotwords tetap dipakai. Kenaikan term recall karena hotwords lebih kecil, yaitu 10,9–12,1 poin, dibanding 16,1–16,6 poin di 12-04.
 4. Keputusan E8 berubah. Di 12-04, `turbo-ft` dengan hotwords punya WER hampir sama (13,9% dibanding 14,0–14,2%) dan term recall 6,7–7,2 poin lebih tinggi. Sekarang WER-nya 1,2–1,9 poin lebih tinggi di Set A dan 2,1–2,2 poin di Set B, sedangkan term recall-nya hanya 1,2–2,9 poin lebih tinggi. Keunggulan latency `turbo-ft` di Set A juga hilang.
-5. Selisih mic mengecil, dari 7,8 poin WER di 12-04 menjadi 2,6 poin.
+5. Selisih mic mengecil. Di 12-04, `turbo-ft` dengan hotwords memberi selisih 7,8 poin WER. Sekarang selisihnya 2,6 poin dengan model yang sama, dan 2,4–3,1 poin dengan konfigurasi final.
 
 Urutan lima kondisi yang diuji di kedua set (`medium` tidak diuji di Set B):
 
@@ -262,7 +283,7 @@ Urutan lima kondisi yang diuji di kedua set (`medium` tidak diuji di Set B):
 | --- | --- | --- |
 | E1 | `large-v3-turbo` (tetap) | WER 9,7% dan latency confirmed p90 3,23–3,25 detik, terbaik dari tiga model. Term recall `medium` 1,4–2,6 poin lebih tinggi, tetapi WER-nya 3,7–3,9 poin lebih tinggi dan p90-nya sekitar 1 detik lebih lambat |
 | E2 | Hotwords dipakai (tetap) | Set A: term recall naik 10,9–12,1 poin dan WER turun 1,3–2,0 poin. Set B: recall checklist naik dari 50/52 ke 52/52, dan term recall naik 7,9–8,4 poin |
-| E8 | `large-v3-turbo` tanpa fine-tuning (berubah) | Dengan hotwords, WER `turbo-ft` 1,2–1,9 poin lebih tinggi di Set A dan 2,1–2,2 poin di Set B. Term recall-nya hanya 1,2–2,9 poin lebih tinggi, dan recall checklist sama (52/52) |
+| E8 | `large-v3-turbo` tanpa fine-tuning (berubah) | Dengan hotwords, WER `turbo-ft` 1,2–1,9 poin lebih tinggi di Set A, 2,1–2,2 poin di Set B, dan 1,7 poin di mic earphone (E3). Term recall-nya hanya 1,2–2,9 poin lebih tinggi di mic laptop, dan recall checklist sama (52/52) |
 
 Konfigurasi final memakai `ASR_MODEL = "large-v3-turbo"` dengan hotwords dari daftar konsep sesi (`ASR_HOTWORDS = True`). Keduanya sudah menjadi nilai bawaan `config.py`, jadi `config.py` tidak perlu diubah. Model ini juga diunduh faster-whisper dari namanya, sedangkan `turbo-ft` harus dibagikan sendiri.
 
@@ -305,14 +326,14 @@ Dampak pola ini pada run dengan hotwords:
 4. Label Set B berasal dari draf Whisper large-v3 tanpa hotwords, lalu dikoreksi manusia. Daftar istilah Set B diusulkan Claude, lalu dicek manusia. Draf dari Whisper bisa membuat label condong ke ejaan model dasar. Rujukan Set A berasal dari naskah, bukan dari ASR, dan hasil E8-nya searah dengan Set B.
 5. Presisi checklist belum teruji, karena semua konsep sesi disebut peserta.
 6. Setiap kondisi baru dua run. `turbo-ft` di semua kondisi dan `small` di Set B memberi akurasi yang sama persis di kedua run. Kondisi lain berbeda 1–14 error antar-run.
-7. Run 1 untuk Set B, E1, dan E2 berjalan malam hari. Run lainnya berjalan pagi sampai siang karena restart Windows Update. Clock GPU sama di semua run. Untuk kondisi yang run 1-nya malam hari, confirmed p90 run 2 berselisih −0,23 sampai +0,31 detik dari run 1. Dua selisih terbesar ada di kondisi yang jumlah error-nya juga berubah antar-run, yaitu `small` di Set A dan `large-v3-turbo` dengan hotwords di Set B.
-8. E3 memakai `turbo-ft` dengan hotwords. Mic earphone belum diukur dengan konfigurasi final baru.
+7. Run 1 untuk Set B, E1, dan E2 berjalan malam hari, dan run E3 konfigurasi final sore hari. Run lainnya berjalan pagi sampai siang karena restart Windows Update. Clock GPU sama di semua run. Untuk kondisi yang run 1-nya malam hari, confirmed p90 run 2 berselisih −0,23 sampai +0,31 detik dari run 1. Dua selisih terbesar ada di kondisi yang jumlah error-nya juga berubah antar-run, yaitu `small` di Set A dan `large-v3-turbo` dengan hotwords di Set B.
+8. Di E3 konfigurasi final, kedua mic diukur di run yang berbeda. Clock GPU-nya sama, tetapi perbandingan latency antar-mic tidak sekuat di E3 `turbo-ft`, yang mengukur kedua mic dalam run yang sama.
 9. Set A berupa bacaan naskah, sedangkan Set B berupa penjelasan spontan.
 10. Windows tidak melaporkan VRAM per proses, jadi yang diukur adalah VRAM total GPU.
 
 ## Perintah
 
-Jalankan dari Git Bash di root repo, dengan charger tersambung dan mode Performance. Uji ulang ini memakai skrip yang membungkus setiap panggilan dengan log, batas waktu, dan catatan kegagalan. Perintah intinya ada di bawah. Putaran 1 menjalankan semua kondisi, Set B lebih dulu, lalu putaran 2 mengulanginya. Seluruh run butuh sekitar 8 jam.
+Jalankan dari Git Bash di root repo, dengan charger tersambung dan mode Performance. Uji ulang ini memakai skrip yang membungkus setiap panggilan dengan log, batas waktu, dan catatan kegagalan. Perintah intinya ada di bawah. Putaran 1 menjalankan semua kondisi, Set B lebih dulu, lalu putaran 2 mengulanginya. Seluruh run butuh sekitar 8 jam. E3 konfigurasi final dijalankan sesudahnya, selama sekitar 37 menit.
 
 ```bash
 PY=backend/.venv/Scripts/python.exe
@@ -355,6 +376,12 @@ for i in 1 2; do
   $PY eval/replay.py --run e8-ft-$i --set ASR_MODEL=$FT eval/data/A_p0*_laptop_*.wav
   $PY eval/replay.py --run e8-ft-terms-$i --set ASR_MODEL=$FT --terms eval/data/A_p0*_laptop_*.wav
   $PY eval/replay.py --run e3-ft-terms-$i --set ASR_MODEL=$FT --terms eval/data/A_p0*_*.wav
+done
+
+# E3 dengan konfigurasi final, setelah keputusan E8 berubah. Hanya mic earphone, karena
+# mic laptop dengan konfigurasi ini sama persis dengan run e2-turbo-terms-<i>.
+for i in 1 2; do
+  $PY eval/replay.py --run e3-turbo-terms-$i --set ASR_MODEL=large-v3-turbo --terms eval/data/A_p0*_earphone_*.wav
 done
 
 # E7. Checklist Set B dibanding anotasi, ditulis ke eval/results/e7.csv.
