@@ -33,15 +33,6 @@ export function SpeedIcon({ className = '' }: { className?: string }) {
   )
 }
 
-export function FillerIcon({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...stroke} strokeWidth={2.2}>
-      <path d="M4 18.5V6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8.5Z" />
-      <path d="M8 10.5q1.3-1.8 2.6 0t2.6 0 2.6 0" />
-    </svg>
-  )
-}
-
 export function PauseIcon({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...stroke} strokeWidth={2.2}>

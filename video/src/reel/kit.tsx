@@ -2,13 +2,12 @@ import { createContext, useContext, useId, type CSSProperties, type ReactNode } 
 import { Easing, interpolate, interpolateColors, random, spring, useCurrentFrame, useVideoConfig } from 'remotion'
 import { TONES, type KapurTone, type Tone } from '../../../frontend/src/lib/kapur'
 import { Sfx } from '../ui'
+import { BUNYI } from './bunyi'
 
-// Perkakas showreel. Semua waktu di sini dalam detik (lokal di Sequence), bukan frame, supaya
+// Perkakas iklan. Semua waktu di sini dalam detik (lokal di Sequence), bukan frame, supaya
 // animasinya sama di 30 atau 60 fps.
 
 export const REEL_FPS = 60
-// 120 BPM: satu ketukan 0,5 detik. Potongan dan transisi jatuh di ketukan (audio/make_audio.py).
-export const BEAT = 0.5
 
 export const outExpo = Easing.bezier(0.16, 1, 0.3, 1)
 export const inExpo = Easing.bezier(0.7, 0, 0.84, 0)
@@ -41,10 +40,12 @@ export const spr = (t: number, at: number, kind: keyof typeof SPRINGS = 'bouncy'
 
 export const mix = (a: number, b: number, u: number) => a + (b - a) * u
 
-// Efek suara di detik `at`.
-export function Hit({ at, name, volume = 0.6 }: { at: number; name: string; volume?: number }) {
+// Efek suara dari palet bunyi.ts. `at` adalah momen visualnya: file dimulai lebih awal sebesar titik sinkronnya,
+// jadi transien atau puncak bunyi jatuh tepat di `at`. rate menggeser nada, misalnya centang yang makin tinggi.
+export function Hit({ at, name, volume = 0.6, rate = 1, seconds }: { at: number; name: string; volume?: number; rate?: number; seconds?: number }) {
   const { fps } = useVideoConfig()
-  return <Sfx at={at * fps} name={name} volume={volume} />
+  const [file, length, sync = 0] = BUNYI[name]
+  return <Sfx at={(at - sync) * fps} name={name} src={`iklan/sfx/${file}`} volume={volume} rate={rate} seconds={seconds ?? length} />
 }
 
 // Warna Empur di antara dua nada warna, untuk Empur yang berganti warna.

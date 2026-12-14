@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { EmpurMenu, segment, ThemeToggle } from '../components/app-bar'
-import { ClockIcon, CloseIcon, FillerIcon, PauseIcon, SpeedIcon } from '../components/chalk'
+import { ClockIcon, CloseIcon, PauseIcon, SpeedIcon } from '../components/chalk'
 import { Kapur } from '../components/kapur'
 import { PauseChip, StatusIcon } from '../components/marks'
 import { useAppInfo } from '../lib/app-info'
@@ -521,7 +521,6 @@ function Footer({
       ) : (
         <dl className="mr-auto flex gap-2 md:gap-3">
           <Stat icon={<SpeedIcon className="size-5" />} value={state.wpm} label="kata/menit" />
-          <Stat icon={<FillerIcon className="size-5" />} value={state.fillerCount} label="filler" />
           <Stat icon={<PauseIcon className="size-5" />} value={state.pauses.length} label="jeda panjang" />
         </dl>
       )}

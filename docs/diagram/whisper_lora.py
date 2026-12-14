@@ -38,6 +38,11 @@ def pill(x, y, width, text):
     w(f'<text class="pill" x="{x + width / 2}" y="{y + 29}" text-anchor="middle">{text}</text>')
 
 
+def step(cx, cy, n):
+    w(f'<circle cx="{cx}" cy="{cy}" r="15" fill="#22775b"/>')
+    w(f'<text x="{cx}" y="{cy + 6}" text-anchor="middle" style="font-size:17px;font-weight:600;fill:#fff">{n}</text>')
+
+
 def lora(x, y, s=14):
     w(f'<rect x="{f(x)}" y="{f(y)}" width="{s}" height="{s}" rx="3.5" fill="url(#gl)"/>')
 
@@ -57,7 +62,8 @@ w('<text class="t2" x="88" y="260">16 kHz, maks 30 detik</text>')
 w('<path class="ln" d="M224 288V310" marker-end="url(#mg)"/>')
 
 w('<rect class="card" x="64" y="316" width="320" height="230" rx="18"/>')
-w('<text class="t1" x="88" y="364">Log-Mel</text>')
+step(103, 354, 1)
+w('<text class="t1" x="128" y="364">Log-Mel</text>')
 SHADES = ["#f1f7f4", "#d3f0e2", "#a6e3c7", "#62c99f", "#22a077", "#13704f"]
 cols, rows, mx, my, mw, mh = 34, 8, 88, 384, 272, 84
 for c in range(cols):
@@ -73,15 +79,17 @@ w('<text class="t3" x="88" y="530">window 25 ms, hop 10 ms</text>')
 
 # Encoder: dibaca dari bawah (Conv1D) ke atas, seperti gambar Transformer pada umumnya
 w('<rect class="card" x="420" y="54" width="480" height="492" rx="18"/>')
-w('<text class="t1" x="444" y="104">Encoder</text>')
-tag(574, 102, "32 blok")
-w('<text class="t3" x="444" y="140">self-attention + MLP, d_model 1280</text>')
+step(459, 94, 3)
+w('<text class="t1" x="484" y="104">Encoder</text>')
+tag(614, 102, "32 blok")
+w('<text class="t3" x="444" y="140">1 batang hijau = 1 blok Transformer</text>')
 for i in range(32):
     bx = 444 + i * 13.5
     w(f'<rect x="{f(bx)}" y="172" width="10" height="266" rx="5" fill="url(#gm)" fill-opacity="0.75"/>')
     lora(bx - 2, 190)
 w('<path class="ln" d="M660 462V446" marker-end="url(#mg)"/>')
-pill(444, 466, 432, "2 × Conv1D + GELU: 3000 → 1500")
+pill(444, 466, 432, "konvolusi: 3000 → 1500 posisi")
+step(472, 488, 2)
 w('<path class="ln" d="M384 488H436" marker-end="url(#mg)"/>')
 
 # Keluaran encoder ke setiap blok decoder lewat cross-attention
@@ -90,8 +98,9 @@ w('<path class="ln" d="M940 212V404"/>')
 
 # Decoder: 4 blok di turbo, 32 blok di large-v3
 w('<rect class="card" x="976" y="54" width="560" height="492" rx="18"/>')
-w('<text class="t1" x="1000" y="104">Decoder</text>')
-x = tag(1132, 102, "4 blok")
+step(1015, 94, 4)
+w('<text class="t1" x="1040" y="104">Decoder</text>')
+x = tag(1172, 102, "4 blok")
 w(f'<text class="t3" x="{f(x + 14)}" y="102">large-v3: 32 blok</text>')
 pill(1000, 122, 512, "hotwords + teks confirmed sebelumnya")
 w('<path class="ln" d="M1256 168V180" marker-end="url(#mg)"/>')
@@ -107,7 +116,8 @@ for i in range(4):
 for cy in (212, 276, 340, 404):
     w(f'<path class="ln" d="M940 {cy}H994" marker-end="url(#mg)"/>')
 w('<path class="ln" d="M1256 442V460" marker-end="url(#mg)"/>')
-pill(1000, 466, 512, "teks + waktu kata: “jadi backpropagation itu”")
+pill(1000, 466, 512, "teks + waktu setiap kata")
+step(1028, 488, 5)
 
 # LoRA: W beku ditambah B·A yang dilatih
 w('<rect class="col" x="40" y="600" width="1520" height="270" rx="26"/>')
@@ -124,15 +134,16 @@ w('<text class="t2" x="510" y="704" text-anchor="middle" style="font-weight:600;
 w('<text class="t3" x="510" y="772" text-anchor="middle">r = 16</text>')
 w('<text class="t3" x="486" y="858" text-anchor="middle">dilatih</text>')
 
-w('<text class="t1" x="680" y="664">LoRA di q_proj dan v_proj</text>')
+w('<text class="t1" x="680" y="664">LoRA: hanya tambahan kecil yang dilatih</text>')
+lora(682, 697, 16)
+w('<text class="t2" x="708" y="712">= proyeksi query dan value yang diberi adapter (80 buah).</text>')
 lines = [
-    "W′ = W + (α/r)·B·A dengan r = 16 dan α = 32.",
-    "Kotak ungu: 80 proyeksi di 32 blok encoder dan 4 blok decoder.",
+    "Bobot asli W dibekukan. Yang dilatih hanya B dan A (r = 16).",
     "Dilatih 3.276.800 dari 812.154.880 parameter (0,40%).",
     "Setelah training, B·A digabung ke W. Arsitektur tidak berubah.",
 ]
 for i, line in enumerate(lines):
-    w(f'<text class="t2" x="680" y="{712 + 42 * i}">{line}</text>')
+    w(f'<text class="t2" x="680" y="{754 + 42 * i}">{line}</text>')
 
 w("</svg>")
 (ROOT / "docs/diagram/whisper-lora.svg").write_text(head + "\n".join(out) + "\n", encoding="utf-8")

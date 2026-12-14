@@ -38,11 +38,12 @@ def session(transcript: str = "jadi chain rule itu turunan fungsi gabungan") -> 
 def fake_gemini(monkeypatch, *replies) -> SimpleNamespace:
     """Klien Gemini palsu: tiap panggilan mengembalikan atau melempar balasan berikutnya."""
     queue = list(replies)
-    calls = SimpleNamespace(n=0)
+    calls = SimpleNamespace(n=0, models=[])
 
     def generate_content(**kwargs):
         calls.n += 1
         calls.contents = kwargs["contents"]
+        calls.models.append(kwargs["model"])
         reply = queue.pop(0)
         if isinstance(reply, Exception):
             raise reply
@@ -72,6 +73,20 @@ def test_rate_limit_and_invalid_json_are_retried(monkeypatch):
     calls = fake_gemini(monkeypatch, errors.ClientError(429, {"error": {"message": "kuota"}}), "bukan json", REPLY)
     assert gemini.analyze(session()).strengths == ["a"]
     assert calls.n == 3
+
+
+def test_busy_server_switches_to_the_fallback_model(monkeypatch):
+    busy = errors.ServerError(503, {"error": {"message": "high demand"}})
+    calls = fake_gemini(monkeypatch, busy, busy, REPLY)
+    assert gemini.analyze(session()).strengths == ["a"]
+    assert calls.models == [config.GEMINI_MODEL, config.GEMINI_FALLBACK_MODEL, config.GEMINI_FALLBACK_MODEL]
+    assert gemini.used.model == config.GEMINI_FALLBACK_MODEL
+
+
+def test_invalid_json_retries_the_same_model(monkeypatch):
+    calls = fake_gemini(monkeypatch, "bukan json", REPLY)
+    gemini.analyze(session())
+    assert calls.models == [config.GEMINI_MODEL] * 2
 
 
 def test_rejected_request_is_not_retried(monkeypatch):

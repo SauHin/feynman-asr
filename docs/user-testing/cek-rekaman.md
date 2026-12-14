@@ -95,6 +95,8 @@ Tidak ada yang perlu diisi. `rakit` membaca daftar konsep dari log sesi. Lalu sk
 
 Kalau nama dan alias sebuah konsep tidak ditemukan, `rakit` menuliskannya di layar. Konsep itu dihitung tidak disebut, jadi centang aplikasi untuk konsep itu dihitung salah (FP) di E7.
 
+Kadang peserta menyebut konsep dengan bentuk lain, misalnya "spektogram" untuk Spectrogram. Untuk kasus ini, buat `sebutan.txt` di folder rekaman itu. Tulis satu sebutan per baris dengan format `concept_id: sebutan`, misalnya `spectrogram: spektogram`. Ambil `concept_id` dari kolom pertama `<file_id>.concepts.csv`. Lalu jalankan `rakit` lagi.
+
 ### Merakit label
 
 ```powershell

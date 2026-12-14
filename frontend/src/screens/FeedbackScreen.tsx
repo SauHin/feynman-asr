@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { AppBar, MockStateSwitch } from '../components/app-bar'
-import { ChevronIcon, ClockIcon, FillerIcon, PauseIcon, RetryIcon, SpeedIcon } from '../components/chalk'
+import { ChevronIcon, ClockIcon, PauseIcon, RetryIcon, SpeedIcon } from '../components/chalk'
 import { Kapur } from '../components/kapur'
 import { PauseChip, StatusIcon, type Mark } from '../components/marks'
 import { useFeedback } from '../lib/feedback-request'
@@ -17,12 +17,9 @@ import {
   BACKPROP_PREVIOUS,
   BACKPROP_TRANSCRIPT,
 } from '../mocks/backprop-feedback'
-import { FILLERS } from '../mocks/mock-transcript-source'
 import type { Concept, Feedback, FluencyReport, PreviousSession, SessionResult, SessionSetup } from '../types/feedback'
 
 const STATES = ['lengkap', 'memuat', 'gagal', 'ulang'] as const
-const MOCK_FILLERS = [...FILLERS]
-const NO_FILLERS: string[] = []
 type View = (typeof STATES)[number]
 
 // Empat status dari penilaian Gemini. Agenda live hanya punya belum dan dibahas (lib/format.ts).
@@ -82,7 +79,7 @@ export default function FeedbackScreen() {
       <main className="mx-auto flex w-full max-w-[54rem] flex-1 flex-col gap-5 px-4 pb-12 pt-2 md:px-8">
         <Hero view={view} mood={mood} onRetry={session ? real.retry : () => setParams({ keadaan: 'memuat' })} />
 
-        <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+        <div className="flex flex-col gap-3">
           <ScoreCard marks={concepts.map((c) => markOf(c.id))} feedback={feedback} gained={comparison?.gained ?? 0} />
           <FluencyTiles fluency={fluency} previous={previous?.fluency} concepts={concepts} />
         </div>
@@ -251,13 +248,7 @@ export default function FeedbackScreen() {
           </div>
         </div>
 
-        {/* shortcut: sesi asli tidak menandai filler di teks. Filler leksikal ambigu dan Whisper jarang menulis
-            filler vokal (PLAN 7.1). Tandai setelah deteksi filler vokal divalidasi di E7. */}
-        <TranscriptAppendix
-          concepts={concepts}
-          transcript={session?.transcript ?? BACKPROP_TRANSCRIPT}
-          fillers={session ? NO_FILLERS : MOCK_FILLERS}
-        />
+        <TranscriptAppendix concepts={concepts} transcript={session?.transcript ?? BACKPROP_TRANSCRIPT} />
       </main>
 
       {/* Tombol lanjut selalu terjangkau, seperti tombol Continue di Brilliant. */}
@@ -314,18 +305,18 @@ function Hero({ view, mood, onRetry }: { view: View; mood: 'happy' | 'think' | '
   )
 }
 
-// Ringkasan satu lirikan: jumlah konsep yang benar, deretan tandanya, dan kenaikan dari sesi pertama.
-// Sebelum Gemini selesai, angkanya dari checklist live dan diberi label perkiraan.
+// Ringkasan satu lirikan, dalam satu pita lebar: jumlah konsep yang benar, deretan tandanya, dan kenaikan dari sesi
+// pertama. Sebelum Gemini selesai, angkanya dari checklist live dan diberi label perkiraan.
 function ScoreCard({ marks, feedback, gained }: { marks: Mark[]; feedback: Feedback | null; gained: number }) {
   const correct = marks.filter((m) => m === 'explained').length
   return (
-    <section className="flex flex-col justify-between gap-4 rounded-[24px] bg-gradient-to-b from-card to-done/15 p-5">
-      <div>
+    <section className="flex flex-col gap-4 rounded-[24px] bg-gradient-to-b from-card to-done/15 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="sm:flex sm:items-center sm:gap-4">
         <p className="text-5xl font-bold leading-none tabular-nums tracking-tight">
           {correct}
           <span className="text-2xl text-ink-3">/{marks.length}</span>
         </p>
-        <p className="mt-2 font-medium leading-snug">
+        <p className="mt-2 font-medium leading-snug sm:mt-0">
           konsep udah tepat
           {!feedback && <span className="text-ink-3"> (perkiraan)</span>}
         </p>
@@ -344,7 +335,7 @@ function ScoreCard({ marks, feedback, gained }: { marks: Mark[]; feedback: Feedb
   )
 }
 
-// Empat kartu angka: angka besar di atas, label di bawah, semua rata kiri supaya angkanya segaris.
+// Tiga kartu angka sebaris: angka besar di atas, label di bawah, semua rata kiri supaya angkanya segaris.
 // Di sesi ke-2, angka sesi sebelumnya ditulis kecil di kartu yang sama.
 function FluencyTiles({ fluency, previous, concepts }: { fluency: FluencyReport; previous?: FluencyReport; concepts: Concept[] }) {
   const longest = fluency.long_pauses.reduce<FluencyReport['long_pauses'][number] | undefined>(
@@ -356,14 +347,13 @@ function FluencyTiles({ fluency, previous, concepts }: { fluency: FluencyReport;
     { Icon: ClockIcon, label: 'durasi', value: clock(fluency.duration), was: previous && clock(previous.duration) },
     { Icon: SpeedIcon, label: 'kata/menit', value: fluency.wpm, was: previous?.wpm },
     { Icon: PauseIcon, label: 'jeda panjang', value: fluency.long_pauses.length, was: previous?.long_pauses.length },
-    { Icon: FillerIcon, label: 'filler', value: fluency.filler_count, was: previous?.filler_count },
   ]
   return (
     <section aria-labelledby="kelancaran-title" className="flex flex-col gap-2">
       <h2 id="kelancaran-title" className="sr-only">
         Kelancaran, dihitung di laptopmu
       </h2>
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-2">
+      <dl className="grid grid-cols-3 gap-2">
         {tiles.map(({ Icon, label, value, was }) => (
           <div key={label} className="flex flex-col rounded-[20px] bg-card px-4 pb-3 pt-3.5">
             <dd className="text-[1.9rem] font-bold leading-none tabular-nums tracking-tight">{value}</dd>
@@ -377,8 +367,7 @@ function FluencyTiles({ fluency, previous, concepts }: { fluency: FluencyReport;
       </dl>
       <p className="px-1 text-xs leading-relaxed text-ink-3">
         Dihitung di laptopmu.
-        {longest && ` Jeda terlama ${decimal(longest.duration)} dtk${beforeConcept ? `, sebelum ${beforeConcept}` : ''}.`} Filler
-        cuma perkiraan, soalnya “gitu” juga bisa kata biasa.
+        {longest && ` Jeda terlama ${decimal(longest.duration)} dtk${beforeConcept ? `, sebelum ${beforeConcept}` : ''}.`}
       </p>
     </section>
   )
@@ -466,26 +455,17 @@ function ComparisonCard({ comparison }: { comparison: ReturnType<typeof compareC
   )
 }
 
-// Lampiran: transkrip lengkap dengan istilah konsep, filler, dan jeda panjang ditandai.
+// Lampiran: transkrip lengkap dengan istilah konsep dan jeda panjang ditandai.
 // Dilipat secara bawaan supaya halaman feedback tidak terlalu panjang.
-function TranscriptAppendix({
-  concepts,
-  transcript,
-  fillers,
-}: {
-  concepts: Concept[]
-  transcript: SessionResult['transcript']
-  fillers: string[]
-}) {
+function TranscriptAppendix({ concepts, transcript }: { concepts: Concept[]; transcript: SessionResult['transcript'] }) {
   const segments = useMemo(
     () =>
       buildSegments(
         transcript.text,
         transcript.pauses,
         concepts.map((c) => ({ id: c.id, terms: [c.name, ...c.aliases] })),
-        fillers,
       ),
-    [concepts, transcript, fillers],
+    [concepts, transcript],
   )
   return (
     <details className="group mt-2 rounded-[28px] bg-card">
@@ -496,7 +476,7 @@ function TranscriptAppendix({
             <span className="hidden group-open:inline">Tutup transkrip</span>
           </span>
           <span className="block text-sm text-ink-3">
-            {fillers.length ? 'Semua yang kamu ucapkan, plus tanda jeda dan filler.' : 'Semua yang kamu ucapkan, plus tanda jeda.'}
+            Semua yang kamu ucapkan, plus tanda jeda.
           </span>
         </span>
         <ChevronIcon className="ml-auto size-5 shrink-0 text-ink-3 transition-transform group-open:rotate-90" />
@@ -514,7 +494,7 @@ function TranscriptAppendix({
               seg.kind === 'pause' ? (
                 <PauseChip key={i} duration={seg.duration} />
               ) : (
-                <span key={i} className={seg.conceptId ? 'term-mark' : seg.filler ? 'chalk-filler' : undefined}>
+                <span key={i} className={seg.conceptId ? 'term-mark' : undefined}>
                   {seg.text}
                 </span>
               ),
@@ -523,9 +503,6 @@ function TranscriptAppendix({
           <ul aria-label="Arti tanda" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-3">
             <li>
               <span className="term-mark text-ink">istilah</span> konsep
-            </li>
-            <li>
-              <span className="chalk-filler text-ink">filler</span> (perkiraan)
             </li>
             <li className="flex items-center">
               <PauseChip />

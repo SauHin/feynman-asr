@@ -7,7 +7,7 @@
     "audio": "python audio/make_audio.py",
     "studio": "remotion studio",
     "render": "remotion render Promo out/promo.mp4",
-    "render:showreel": "remotion render Showreel out/showreel.mp4",
+    "render:iklan": "remotion render Iklan out/iklan.mp4",
     "test": "vitest run"
   },
   "dependencies": {
