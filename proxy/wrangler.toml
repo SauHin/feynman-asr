@@ -10,4 +10,4 @@ GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
 [[kv_namespaces]]
 binding = "LISENSI"
 # Ganti dengan id dari `npx wrangler kv namespace create LISENSI` (lihat README.md).
-id = "ISI_ID_NAMESPACE_KV"
+id = "1386d61bda5842ad9852278910347101"

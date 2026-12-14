@@ -145,7 +145,7 @@ npm --prefix frontend test
 node --test proxy/*.test.mjs
 ```
 
-Build `Empur.exe`. Isi dulu `WORKER_URL` di `backend/config.py` dengan URL Worker dari `proxy/README.md`.
+Build `Empur.exe`. `WORKER_URL` di `backend/config.py` harus berisi alamat Worker yang aktif (lihat `proxy/README.md`).
 
 ```bash
 npm --prefix frontend run build

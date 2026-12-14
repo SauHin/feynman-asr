@@ -26,7 +26,7 @@ Jalankan semua perintah di folder `proxy/`.
    npx wrangler kv namespace create LISENSI
    ```
 
-   Salin nilai `id` dari keluarannya ke `wrangler.toml`, menggantikan `ISI_ID_NAMESPACE_KV`. Worker dan `lisensi.mjs` memakai id ini untuk menemukan daftar lisensi.
+   Salin nilai `id` dari keluarannya ke baris `id` di bagian `[[kv_namespaces]]` pada `wrangler.toml`. Worker dan `lisensi.mjs` memakai id ini untuk menemukan daftar lisensi.
 
 3. *Deploy* Worker. Kalau diminta, pilih nama *subdomain* workers.dev.
 
