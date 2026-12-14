@@ -11,7 +11,7 @@ import { initialLiveState, liveReducer, type LiveState } from '../lib/live-state
 import type { TranscriptSource } from '../lib/transcript-source'
 import { buildSegments, type Segment } from '../lib/transcript-segments'
 import { BACKPROP_CONCEPTS, BACKPROP_TOPIC } from '../mocks/backprop'
-import { WebSocketTranscriptSource } from '../lib/ws-transcript-source'
+import { startError, WebSocketTranscriptSource } from '../lib/ws-transcript-source'
 import { MockTranscriptSource } from '../mocks/mock-transcript-source'
 import type { Concept, PreviousSession, SessionResult, SessionSetup } from '../types/feedback'
 
@@ -412,6 +412,8 @@ function Guidance({ topic }: { topic: string }) {
           </li>
         ))}
       </ol>
+      {/* Uji ulang 14 Desember: WER mic earphone 5,3%, mic laptop 7,7–8,4%. */}
+      <p className="text-ink-2">Punya earphone yang ada mic-nya? Pakai itu biar transkripnya lebih akurat.</p>
     </div>
   )
 }
@@ -584,12 +586,4 @@ function SourceToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => v
       ))}
     </div>
   )
-}
-
-// Pesan saat sesi mode mic gagal dimulai. DOMException datang dari mic, Error biasa dari koneksi server.
-function startError(err: unknown) {
-  if (!(err instanceof DOMException)) return 'Empur di laptop ini belum jalan. Buka lagi Empur.exe, terus coba lagi.'
-  if (err.name === 'NotAllowedError') return 'Izin mikrofon ditolak. Izinkan dulu di browser, terus coba lagi.'
-  if (err.name === 'NotFoundError') return 'Mikrofon nggak ketemu. Sambungkan mic dulu, terus coba lagi.'
-  return 'Mikrofon nggak bisa dipakai di browser ini. Coba pakai Chrome.'
 }

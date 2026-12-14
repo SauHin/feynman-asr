@@ -60,26 +60,24 @@ Browser (mic)  --PCM 16 kHz-->  FastAPI /ws/transcribe  -->  faster-whisper (GPU
 | Evaluasi | jiwer untuk WER dan CER |
 | Video | Remotion |
 
-## Hasil awal: pemilihan model ASR
+## Hasil eksperimen
 
-Pilot ini membandingkan empat model Whisper pada satu rekaman. Rekamannya berdurasi 101 detik, diambil di LKC BINUS Alam Sutera dengan keramaian di latar. Hardware-nya RTX 3050 Laptop 6 GB.
+Uji ulang 14 Desember 2026 memakai rekaman lima peserta (p01–p05), dengan dua run per kondisi. Set B berisi 10 penjelasan spontan di aplikasi dengan mic laptop, total 17,4 menit, jadi paling mirip pemakaian nyata. Hardware-nya RTX 3050 Laptop 6 GB dengan charger tersambung dan mode Performance.
 
-*Word error rate* (WER) adalah persentase kata yang salah dibandingkan naskah. Contohnya, WER 12,4% berarti 26 dari 209 kata salah. *Term recall* adalah persentase istilah teknis dari naskah yang muncul di transkrip. RTF (*real-time factor*) adalah waktu proses dibagi durasi audio. RTF 0,067 berarti audio 101 detik selesai dalam sekitar 7 detik.
+*Word error rate* (WER) adalah persentase kata yang salah dibandingkan transkrip rujukan. *Term recall* adalah persentase istilah teknis yang tertulis benar di transkrip. *Hotwords* adalah daftar istilah dari konsep sesi yang diberikan ke Whisper supaya lebih mudah dikenali. Checklist menghitung konsep yang tercentang dari 52 konsep yang disebut peserta.
 
-| Model | WER | Term recall | RTF | VRAM |
-| --- | --- | --- | --- | --- |
-| `large-v3-turbo` | 12,4% | 91,1% | 0,067 | 993 MB |
-| `medium` | 13,4% | 86,7% | 0,148 | 929 MB |
-| `cahya/faster-whisper-medium-id` | 20,1% | 77,8% | 0,138 | 929 MB |
-| `small` | 22,0% | 82,2% | 0,099 | 385 MB |
+| Konfigurasi di Set B | WER | Term recall | Checklist |
+| --- | --- | --- | --- |
+| Baseline `small` tanpa *hotwords* | 16,3% | 63,1% | 49/52 |
+| `large-v3-turbo` dengan *hotwords* (final) | 7,7–7,8% | 81,8–82,3% | 52/52 |
 
 Temuan:
 
-- Model yang di-*fine-tune* ke bahasa Indonesia justru lebih buruk. Dibanding `medium`, WER-nya naik dari 13,4% ke 20,1%. Model ini menulis istilah Inggris dengan ejaan Indonesia, misalnya "epoch" menjadi "ipok". Data latihnya (Common Voice, TITML, Magic Data) berisi bahasa Indonesia baku tanpa istilah Inggris.
-- `large-v3-turbo` dipilih sebagai default karena RTF-nya sekitar setengah RTF `medium`. Selisih akurasinya hanya 2 kata. Angka itu belum cukup untuk menyebut turbo lebih akurat.
-- Beberapa istilah salah di hampir semua model. "output layer" menjadi "octave layer", dan "weight" menjadi "width". *Hotwords* adalah daftar istilah yang diberikan ke Whisper supaya lebih mudah dikenali. Istilah-istilah ini jadi bahan uji *hotwords* berikutnya.
+- Konfigurasi final menurunkan WER dari 16,3% ke 7,7–7,8%, dan semua 52 konsep yang disebut peserta tercentang.
+- Model hasil *fine-tuning* (`turbo-ft`) tidak dipakai. Dengan *hotwords*, WER-nya 9,9% di Set B, lebih tinggi dari `large-v3-turbo`.
+- Mic earphone lebih akurat. Di Set A, WER mic earphone 5,3%, sedangkan mic laptop 7,7–8,4%.
 
-Pilot ini hanya memakai satu rekaman dan satu pembicara. *Latency streaming* belum diukur resmi: [perlu data]. Detail lengkapnya ada di [docs/eksperimen/2026-10-13-pilot-model.md](docs/eksperimen/2026-10-13-pilot-model.md).
+Detail lengkapnya ada di [docs/eksperimen/2026-12-15-uji-ulang-lengkap.md](docs/eksperimen/2026-12-15-uji-ulang-lengkap.md).
 
 ## Status
 
@@ -89,24 +87,32 @@ Pilot ini hanya memakai satu rekaman dan satu pembicara. *Latency streaming* bel
 - [x] Pipeline *fine-tuning* LoRA untuk Whisper. Data rekamannya masih dikumpulkan.
 - [x] Metrik kelancaran live dan analisis isi dengan Gemini. Kalau Gemini gagal, aplikasi memakai *feedback* lokal.
 - [x] *Checklist* konsep live dengan dua status, belum dan dibahas, serta *hotwords* dari daftar konsep
-- [ ] Eksperimen resmi dan user testing dengan minimal 5 user
+- [x] Eksperimen resmi dan user testing dengan minimal 5 user
 
 ## Unduh
 
-Empur versi unduhan berjalan di Windows 10 dan 11 (64-bit), dengan langganan bulanan. Kode langganan dikirim setelah pembayaran masuk.
+Empur versi unduhan berjalan di Windows 10 dan 11 (64-bit). Paketnya Rp100.000 untuk satu tahun, dibayar di depan. Kode langganan dikirim setelah pembayaran masuk.
 
 1. Unduh zip Empur dari halaman [Releases](https://github.com/SauHin/feynman-asr/releases), lalu ekstrak.
 2. Buka `Empur.exe`. Kalau Windows menampilkan "Windows protected your PC", klik "More info", lalu "Run anyway". Peringatan ini muncul karena exe belum punya tanda tangan digital.
 3. Tunggu sampai browser terbuka. Pemakaian pertama mengunduh model suara sekitar 1,6 GB.
-4. Masukkan kode langgananmu.
+4. Belum beli? Klik "Tes laptopmu dulu, gratis", lalu bicara selama 30 detik. Empur menilai apakah laptopmu cukup cepat untuk transkrip live. Tes ini tidak butuh kode dan tidak memakai Gemini.
+5. Masukkan kode langgananmu.
 
 Biarkan jendela konsol terbuka selama memakai Empur. Tutup jendela itu untuk keluar.
 
 Syarat:
 
-- GPU NVIDIA disarankan. Tanpa GPU NVIDIA, Empur tetap jalan di CPU, tetapi transkrip live terlambat 10–40 detik.
+- GPU NVIDIA. Di RTX 3050 Laptop 6 GB dengan charger tersambung dan mode Performance, Empur memakai VRAM paling banyak 1.217 MB. Transkripsinya butuh 60–65% durasi audio.
+- Kata pertama tampil sekitar 1,1 detik setelah diucapkan. Kata dikunci sekitar 2,2 detik setelah diucapkan, dan 90% kata sudah dikunci dalam 4,2 detik. Centang checklist muncul sekitar 2,2 detik setelah konsep disebut.
+- Tanpa GPU NVIDIA, Empur tetap jalan di CPU, tetapi tidak real time. Di Ryzen 7 8845HS dengan 8 thread, transkripsinya lebih lama dari durasi audio, dan 10% kata baru dikunci lebih dari 44 detik setelah diucapkan.
 - Ruang kosong sekitar 3 GB: 1,2 GB untuk aplikasi dan 1,6 GB untuk model.
 - Internet, untuk unduhan model pertama, cek langganan, dan feedback Gemini.
+
+Saran:
+
+- Pakai earphone yang ada mic-nya kalau ada. Di uji kami, WER mic earphone 5,3%, sedangkan mic laptop 7,7–8,4%.
+- Sambungkan charger dan pilih mode performa di laptop. Mode senyap atau hemat baterai menurunkan clock GPU, jadi transkrip bisa lebih telat.
 
 ## Setup
 

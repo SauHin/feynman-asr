@@ -5,8 +5,10 @@ import { test } from 'node:test'
 import { addMonths, extendedUntil, newCode } from './lisensi.mjs'
 import worker, { hashCode, normalizeCode, statusOn, todayWib } from './worker.mjs'
 
-const modelIn = (file) => readFileSync(new URL(file, import.meta.url), 'utf8').match(/GEMINI_MODEL = "(.+)"/)[1]
-const MODEL = modelIn('wrangler.toml')
+const setting = (file, name) =>
+  readFileSync(new URL(file, import.meta.url), 'utf8').match(new RegExp(`^${name} = "(.+)"`, 'm'))[1]
+const MODEL = setting('wrangler.toml', 'GEMINI_MODEL')
+const FALLBACK = setting('wrangler.toml', 'GEMINI_FALLBACK_MODEL')
 const GEMINI = `/v1beta/models/${MODEL}:generateContent`
 const ACTIVE = 'EMPUR-7K3P-QX9D-M2TV'
 const EXPIRED = 'EMPUR-0000-0000-0001'
@@ -19,6 +21,7 @@ const env = {
   LISENSI: { get: async (key, type) => (type === 'json' && key in kv ? JSON.parse(kv[key]) : null) },
   GEMINI_API_KEY: 'kunci-server',
   GEMINI_MODEL: MODEL,
+  GEMINI_FALLBACK_MODEL: FALLBACK,
 }
 const call = (path, { method = 'POST', headers = {}, body } = {}) =>
   worker.fetch(new Request(`https://empur-proxy.example${path}`, { method, headers, body }), env)
@@ -26,7 +29,16 @@ const google = (t, response) =>
   t.mock.method(globalThis, 'fetch', async () => response ?? assert.fail('Google tidak boleh dipanggil'))
 
 test('model di wrangler.toml sama dengan backend/config.py', () => {
-  assert.equal(MODEL, modelIn('../backend/config.py'))
+  assert.equal(MODEL, setting('../backend/config.py', 'GEMINI_MODEL'))
+  assert.equal(FALLBACK, setting('../backend/config.py', 'GEMINI_FALLBACK_MODEL'))
+})
+
+test('model cadangan juga diteruskan ke Google', async (t) => {
+  const fetch = google(t, new Response('{"candidates": []}'))
+  const path = `/v1beta/models/${FALLBACK}:generateContent`
+  const res = await call(path, { headers: { 'x-empur-lisensi': ACTIVE, 'content-length': '2' }, body: '{}' })
+  assert.equal(res.status, 200)
+  assert.equal(fetch.mock.calls[0].arguments[0], `https://generativelanguage.googleapis.com${path}`)
 })
 
 test('POST /lisensi menjawab status dan tanggal habis', async () => {

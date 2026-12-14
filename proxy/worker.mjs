@@ -25,8 +25,10 @@ async function checkLicense(request, env) {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url)
-    const gemini = `/v1beta/models/${env.GEMINI_MODEL}:generateContent`
-    if (request.method !== 'POST' || (pathname !== '/lisensi' && pathname !== gemini)) {
+    // Model utama dan model cadangan dari backend/config.py. Model lain ditolak, jadi kunci tidak bisa dipakai untuk
+    // model yang lebih mahal.
+    const gemini = [env.GEMINI_MODEL, env.GEMINI_FALLBACK_MODEL].map((m) => `/v1beta/models/${m}:generateContent`)
+    if (request.method !== 'POST' || (pathname !== '/lisensi' && !gemini.includes(pathname))) {
       return new Response(null, { status: 404 })
     }
     const license = await checkLicense(request, env)
@@ -37,7 +39,7 @@ export default {
     if (length === null || !(Number(length) <= MAX_BODY)) return new Response(null, { status: 413 })
     // Header dibuat baru. Header dari aplikasi, termasuk x-goog-api-key palsu, tidak pernah sampai ke Google.
     // Status dan body Google diteruskan apa adanya, jadi percobaan ulang untuk 429 dan 5xx di aplikasi tetap jalan.
-    return fetch(GOOGLE + gemini, {
+    return fetch(GOOGLE + pathname, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
       body: await request.arrayBuffer(),

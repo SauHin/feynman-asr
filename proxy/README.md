@@ -7,7 +7,7 @@ Kode aktif sampai akhir tanggal habisnya, menurut jam WIB di server Cloudflare. 
 | Permintaan | Jawaban |
 | --- | --- |
 | `POST /lisensi` dengan header `x-empur-lisensi` | 200 dengan `{"status": "aktif", "sampai": "2027-01-05"}`. 403 dengan status `habis` atau `tidak-dikenal`. |
-| `POST /v1beta/models/gemini-3.1-flash-lite:generateContent` | Diteruskan ke Gemini kalau kode aktif. *Body* tanpa `Content-Length` atau di atas 1.000.000 byte ditolak dengan 413. |
+| `POST /v1beta/models/gemini-3.1-flash-lite:generateContent`, atau model cadangan `gemini-3.5-flash-lite` | Diteruskan ke Gemini kalau kode aktif. *Body* tanpa `Content-Length` atau di atas 1.000.000 byte ditolak dengan 413. |
 | Selain itu | 404. |
 
 ## Pemasangan pertama
@@ -46,18 +46,18 @@ Jalankan semua perintah di folder `proxy/`.
 
 ## Setelah pembeli membayar
 
-Buat kode untuk satu bulan:
+Paket Empur Rp100.000 untuk satu tahun, dibayar di depan. Buat kode untuk 12 bulan:
 
 ```powershell
-node lisensi.mjs buat --bulan 1 --catatan "nama pembeli"
+node lisensi.mjs buat --bulan 12 --catatan "nama pembeli"
 ```
 
 Skrip mencetak kode seperti `EMPUR-7K3P-QX9D-M2TV`. Kirim kode itu ke pembeli, lalu simpan bersama bukti bayarnya. KV hanya menyimpan *hash* kode, jadi kode yang hilang tidak bisa dibaca lagi dari Cloudflare.
 
-Perpanjang satu bulan:
+Perpanjang satu tahun:
 
 ```powershell
-node lisensi.mjs perpanjang EMPUR-7K3P-QX9D-M2TV --bulan 1
+node lisensi.mjs perpanjang EMPUR-7K3P-QX9D-M2TV --bulan 12
 ```
 
 Perpanjangan dihitung dari tanggal habis atau hari ini, mana yang lebih akhir. Pembeli yang membayar sebelum kodenya habis tidak kehilangan sisa harinya.

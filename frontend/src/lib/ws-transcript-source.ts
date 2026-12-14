@@ -27,10 +27,12 @@ export class WebSocketTranscriptSource implements TranscriptSource {
   private ws: WebSocket | null = null
   private mic: MediaStream | null = null
   private ctx: AudioContext | null = null
+  audioStart: number | null = null
 
   // Gagal dengan DOMException NotAllowedError/NotFoundError dari mic, atau Error biasa bila server mati.
   async start(concepts: Concept[]) {
     this.close()
+    this.audioStart = null
     try {
       const ws = await this.connect()
       this.send(ws, { type: 'start', concepts })
@@ -47,6 +49,7 @@ export class WebSocketTranscriptSource implements TranscriptSource {
       await this.ctx.resume()
       const chunker = new AudioWorkletNode(this.ctx, 'pcm-chunker')
       chunker.port.onmessage = (e: MessageEvent<ArrayBuffer>) => {
+        this.audioStart ??= performance.now() - 100 // potongan pertama berisi 100 ms audio
         if (ws.readyState === WebSocket.OPEN) ws.send(e.data)
       }
       // Keluaran worklet hening. Disambung ke speaker supaya browser tetap menjalankannya.
@@ -110,4 +113,12 @@ export class WebSocketTranscriptSource implements TranscriptSource {
   private emit(msg: ServerMessage) {
     this.handlers.forEach((h) => h(msg))
   }
+}
+
+// Pesan saat sesi mic gagal dimulai. DOMException datang dari mic, Error biasa dari koneksi server.
+export function startError(err: unknown) {
+  if (!(err instanceof DOMException)) return 'Empur di laptop ini belum jalan. Buka lagi Empur.exe, terus coba lagi.'
+  if (err.name === 'NotAllowedError') return 'Izin mikrofon ditolak. Izinkan dulu di browser, terus coba lagi.'
+  if (err.name === 'NotFoundError') return 'Mikrofon nggak ketemu. Sambungkan mic dulu, terus coba lagi.'
+  return 'Mikrofon nggak bisa dipakai di browser ini. Coba pakai Chrome.'
 }

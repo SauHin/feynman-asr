@@ -10,4 +10,7 @@ export interface TranscriptSource {
   stop(): void
   // Mengembalikan fungsi untuk berhenti berlangganan.
   onMessage(handler: (msg: ServerMessage) => void): () => void
+  // Waktu detik 0 audio direkam (ms, performance.now()), untuk mengukur delay kata dikunci di tes laptop.
+  // null sebelum audio pertama terkirim. Sumber tanpa mic tidak mengisinya.
+  readonly audioStart?: number | null
 }

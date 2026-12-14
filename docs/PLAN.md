@@ -30,8 +30,8 @@ Semua keputusan arsitektur sudah final, termasuk izin Gemini dari Pak Hidayat.
 | Checklist konsep live | Dua status: belum dan dibahas (nama atau alias disebut, fuzzy match). Kualitas penjelasan dinilai Gemini setelah sesi | Final, diubah 17 Oktober 2026 |
 | Uji noise terkontrol (E4) | Dibatalkan, karena rekaman ambient noise terlalu mahal. Pengaruh kondisi input hanya diuji lewat jenis mic (E3) | Final, 18 Oktober 2026 |
 | Bahasa | Bahasa Indonesia dengan istilah CS dalam bahasa Inggris (code-switching alami) | Final |
-| Deployment | Eksperimen dan user testing tetap lokal di laptop (RTX 3050 6 GB). Untuk launch, Empur dibagikan sebagai zip berisi `Empur.exe`, dan Whisper jalan di laptop pembeli. Gemini dipanggil lewat Cloudflare Worker yang menyimpan kunci dan daftar langganan (bagian 5.1) | Diubah 5 Desember 2026. Dosen meminta launch seperti produk sungguhan. Hosting GPU berbayar butuh kartu kredit, dan laptop tidak bisa menyala terus. Dikerjakan di branch `feat/launch-unduhan`, jadi aplikasi untuk user testing tidak berubah |
-| Akses dan harga | Langganan bulanan dengan kode lisensi, tanpa akun. Kode mati sendiri setelah tanggal habis. Pembayaran manual lewat transfer atau QRIS | Final, 5 Desember 2026 |
+| Deployment | Eksperimen dan user testing tetap lokal di laptop (RTX 3050 6 GB). Untuk launch, Empur dibagikan sebagai zip berisi `Empur.exe`, dan Whisper jalan di laptop pembeli. Gemini dipanggil lewat Cloudflare Worker yang menyimpan kunci dan daftar langganan (bagian 5.1) | Diubah 5 Desember 2026. Dosen meminta launch seperti produk sungguhan. Hosting GPU berbayar butuh kartu kredit, dan laptop tidak bisa menyala terus. Dikerjakan di branch `feat/launch-unduhan`, jadi aplikasi untuk user testing tidak berubah. |
+| Akses dan harga | Satu paket Rp100.000 untuk satu tahun, dibayar di depan, dengan kode lisensi tanpa akun. Kode mati sendiri setelah tanggal habis. Pembayaran manual lewat transfer atau QRIS | Diubah 10 Desember 2026 dari langganan bulanan, karena dosen meminta pembeli langsung membayar satu tahun. |
 | Frontend | React + Vite + TypeScript + Tailwind; target kualitas produk, bukan sekadar berjalan | Final |
 
 Pesan untuk Pak Hidayat (kirim tertulis, simpan jawabannya sebagai bukti):
@@ -161,6 +161,7 @@ Versi unduhan memakai kode yang sama. Perbedaannya hanya aktif saat backend jala
 - **Frontend.** Backend melayani build frontend. Path seperti `/setup` dijawab dengan `index.html`, jadi halaman bisa di-reload.
 - **Model.** `large-v3-turbo` diunduh dari Hugging Face saat pertama jalan (sekitar 1,6 GB). CTranslate2 memilih GPU sendiri. Kalau GPU gagal dipakai, misalnya VRAM kurang, Whisper pindah ke CPU dan UI memberi peringatan.
 - **Langganan.** Pembeli memasukkan kode sekali. Backend mengecek kode ke Worker saat aplikasi dibuka dan setiap kali layar Setup dibuka. Worker memakai jam server, jadi mengubah jam laptop tidak berpengaruh.
+- **Tes laptop gratis.** Sebelum membeli, siapa pun bisa mencoba 30 detik transkrip live tanpa kode. Checklist dan Gemini tidak ikut, jadi kuota Gemini tidak terpakai. Hasilnya "lancar" kalau RTF di bawah 0,8 dan kata dikunci p90 di bawah 5 detik, dan "tidak real time" kalau RTF 1 atau lebih. Di antaranya, hasilnya "bisa dipakai, tapi agak telat". Batas ini usulan dari hasil uji ulang 14 Desember (RTX 3050: RTF 0,60–0,65, p90 3,9–4,2 detik), bukan hasil uji tersendiri.
 - **Gemini.** Kunci tidak ikut di exe. Panggilan Gemini lewat Worker dengan kode langganan di header, dan Worker menolak kode yang tidak aktif.
 - **Data.** Suara pembeli tidak disimpan (`SESSION_SAVE` mati). Suara diproses di laptop pembeli, dan hanya teks yang dikirim ke Gemini.
 

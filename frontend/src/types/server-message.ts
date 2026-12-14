@@ -10,7 +10,7 @@ export type TranscriptMessage = {
   partial: string
   t: number
   latency_ms: number
-  // Untuk evaluasi (eval/replay.py), UI tidak memakainya: kata beserta waktu audionya [mulai, akhir, teks]
+  // Untuk evaluasi (eval/replay.py) dan tes laptop (lib/laptop-test.ts): kata beserta waktu audionya [mulai, akhir, teks]
   // dalam detik sejak sesi mulai, dan total waktu inference sesi sejauh ini.
   words?: { confirmed: [number, number, string][]; partial: [number, number, string][] }
   compute_s?: number
