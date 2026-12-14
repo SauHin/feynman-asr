@@ -91,7 +91,7 @@ Detail lengkapnya ada di [docs/eksperimen/2026-12-15-uji-ulang-lengkap.md](docs/
 
 ## Unduh
 
-Empur versi unduhan berjalan di Windows 10 dan 11 (64-bit). Paketnya Rp100.000 untuk satu tahun, dibayar di depan. Kode langganan dikirim setelah pembayaran masuk.
+Empur versi unduhan berjalan di Windows 10 dan 11 (64-bit). Paketnya Rp100.000 untuk satu tahun, dibayar di depan lewat transfer bank. Kode langganan dikirim setelah transfer masuk.
 
 1. Unduh zip Empur dari halaman [Releases](https://github.com/SauHin/feynman-asr/releases), lalu ekstrak.
 2. Buka `Empur.exe`. Kalau Windows menampilkan "Windows protected your PC", klik "More info", lalu "Run anyway". Peringatan ini muncul karena exe belum punya tanda tangan digital.

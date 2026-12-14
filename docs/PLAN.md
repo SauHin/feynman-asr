@@ -31,7 +31,7 @@ Semua keputusan arsitektur sudah final, termasuk izin Gemini dari Pak Hidayat.
 | Uji noise terkontrol (E4) | Dibatalkan, karena rekaman ambient noise terlalu mahal. Pengaruh kondisi input hanya diuji lewat jenis mic (E3) | Final, 18 Oktober 2026 |
 | Bahasa | Bahasa Indonesia dengan istilah CS dalam bahasa Inggris (code-switching alami) | Final |
 | Deployment | Eksperimen dan user testing tetap lokal di laptop (RTX 3050 6 GB). Untuk launch, Empur dibagikan sebagai zip berisi `Empur.exe`, dan Whisper jalan di laptop pembeli. Gemini dipanggil lewat Cloudflare Worker yang menyimpan kunci dan daftar langganan (bagian 5.1) | Diubah 5 Desember 2026. Dosen meminta launch seperti produk sungguhan. Hosting GPU berbayar butuh kartu kredit, dan laptop tidak bisa menyala terus. Dikerjakan di branch `feat/launch-unduhan`, jadi aplikasi untuk user testing tidak berubah. |
-| Akses dan harga | Satu paket Rp100.000 untuk satu tahun, dibayar di depan, dengan kode lisensi tanpa akun. Kode mati sendiri setelah tanggal habis. Pembayaran manual lewat transfer atau QRIS | Diubah 10 Desember 2026 dari langganan bulanan, karena dosen meminta pembeli langsung membayar satu tahun. |
+| Akses dan harga | Satu paket Rp100.000 untuk satu tahun, dibayar di depan, dengan kode lisensi tanpa akun. Kode mati sendiri setelah tanggal habis. Pembayaran manual lewat transfer bank | Diubah 10 Desember 2026 dari langganan bulanan, karena dosen meminta pembeli langsung membayar satu tahun. |
 | Frontend | React + Vite + TypeScript + Tailwind; target kualitas produk, bukan sekadar berjalan | Final |
 
 Pesan untuk Pak Hidayat (kirim tertulis, simpan jawabannya sebagai bukti):
