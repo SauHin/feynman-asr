@@ -84,10 +84,10 @@ def test_hotwords_are_unique_and_reach_every_inference():
 
 
 class FakeModel:
-    """WhisperModel palsu: device "auto" mendapat GPU yang gagal saat inference pertama, seperti cuBLAS yang hilang."""
+    """WhisperModel palsu: GPU yang gagal saat inference pertama, seperti cuBLAS yang hilang."""
 
     def __init__(self, name, device, compute_type):
-        self.model = SimpleNamespace(device="cuda" if device == "auto" else device)
+        self.model = SimpleNamespace(device=device)
 
     def transcribe(self, audio, **kwargs):
         if self.model.device == "cuda":
@@ -95,9 +95,14 @@ class FakeModel:
         return iter([]), None
 
 
-def test_auto_device_falls_back_to_cpu_when_gpu_fails(monkeypatch):
+def test_packaged_gpu_errors_show_up_while_loading(monkeypatch):
+    # empur.py hanya bisa pindah ke CPU kalau error GPU muncul sebelum server jalan.
     monkeypatch.setattr(streaming, "WhisperModel", FakeModel)
-    monkeypatch.setattr(config, "ASR_DEVICE", "auto")
+    monkeypatch.setattr(config, "PACKAGED", True)
+    monkeypatch.setattr(config, "ASR_DEVICE", "cuda")
+    with pytest.raises(RuntimeError):
+        streaming.load_whisper()
+    monkeypatch.setattr(config, "ASR_DEVICE", "cpu")
     assert streaming.load_whisper().device == "cpu"
 
 

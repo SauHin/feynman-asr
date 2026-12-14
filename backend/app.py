@@ -29,12 +29,15 @@ import sessions
 from analysis import gemini
 from analysis.concepts import ConceptTracker
 from analysis.fluency import Fluency
-from asr.streaming import StreamingTranscriber, Word, hotwords, load_whisper
+from asr.streaming import StreamingTranscriber, Transcribe, Word, hotwords, load_whisper
+
+# Diisi empur.py, yang memuat Whisper sebelum server jalan supaya masih bisa pindah ke CPU kalau GPU gagal.
+PRELOADED: Transcribe | None = None
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.transcribe = load_whisper()  # dimuat sekali, dipakai semua sesi
+    app.state.transcribe = PRELOADED or load_whisper()  # dimuat sekali, dipakai semua sesi
     yield
 
 

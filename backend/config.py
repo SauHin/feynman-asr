@@ -110,7 +110,9 @@ LICENSE_FILE = Path(os.environ.get("APPDATA", Path.home())) / "Empur" / "lisensi
 LICENSE_TIMEOUT_S = 10.0
 # Di exe, Gemini dipanggil lewat Worker, jadi kunci Gemini tidak ikut di dalam exe.
 GEMINI_PROXY_URL = WORKER_URL if PACKAGED else None
+# Whisper di CPU untuk laptop tanpa GPU NVIDIA atau dengan GPU yang gagal dipakai (empur.py). Lambat, jadi ini limitasi.
+ASR_CPU_COMPUTE_TYPE = "int8"
 if PACKAGED:
-    # CTranslate2 memilih GPU kalau ada. Kalau GPU gagal dipakai, load_whisper pindah ke CPU (lambat, limitasi).
-    ASR_DEVICE = ASR_COMPUTE_TYPE = "auto"
+    # GPU dicoba dulu. Compute type "auto", karena GPU lama tidak mendukung int8_float16.
+    ASR_DEVICE, ASR_COMPUTE_TYPE = "cuda", "auto"
     SESSION_SAVE = False  # suara pembeli tidak disimpan

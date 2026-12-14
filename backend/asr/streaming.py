@@ -25,18 +25,12 @@ Transcribe = Callable[[np.ndarray, str, str], list[Word]]
 
 
 def load_whisper() -> Transcribe:
-    try:
-        model = WhisperModel(config.ASR_MODEL, device=config.ASR_DEVICE, compute_type=config.ASR_COMPUTE_TYPE)
-        if config.ASR_DEVICE == "auto":
-            # cuBLAS baru dimuat saat inference pertama, dan GPU kecil bisa kehabisan VRAM. Jadi model dicoba dulu
-            # pada 1 detik hening. Fallback ini hanya untuk "auto", supaya run eksperimen tidak diam-diam pindah ke CPU.
-            silence = np.zeros(config.SAMPLE_RATE, dtype=np.float32)
-            list(model.transcribe(silence, language=config.ASR_LANGUAGE, vad_filter=False)[0])
-    except (RuntimeError, ValueError) as e:
-        if config.ASR_DEVICE != "auto":
-            raise
-        print(f"GPU tidak bisa dipakai, Whisper pindah ke CPU: {e}", flush=True)
-        model = WhisperModel(config.ASR_MODEL, device="cpu", compute_type="int8")
+    model = WhisperModel(config.ASR_MODEL, device=config.ASR_DEVICE, compute_type=config.ASR_COMPUTE_TYPE)
+    if config.PACKAGED and model.model.device == "cuda":
+        # cuBLAS baru dimuat saat inference pertama, dan GPU kecil bisa kehabisan VRAM. Jadi model dicoba dulu pada
+        # 1 detik hening, supaya error GPU muncul di sini dan empur.py masih bisa pindah ke CPU sebelum server jalan.
+        silence = np.zeros(config.SAMPLE_RATE, dtype=np.float32)
+        list(model.transcribe(silence, language=config.ASR_LANGUAGE, vad_filter=False)[0])
 
     def transcribe(audio: np.ndarray, prompt: str, hotwords: str) -> list[Word]:
         segments, _ = model.transcribe(
