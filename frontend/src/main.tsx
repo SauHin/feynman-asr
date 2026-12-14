@@ -7,6 +7,8 @@ import SetupScreen from './screens/SetupScreen'
 import LiveScreen from './screens/LiveScreen'
 import FeedbackScreen from './screens/FeedbackScreen'
 import MascotScreen from './screens/MascotScreen'
+import { LicenseGate } from './screens/LicenseScreen'
+import { refreshInfo } from './lib/app-info'
 
 const router = createBrowserRouter([
   { path: '/', element: <HomeScreen /> },
@@ -16,8 +18,12 @@ const router = createBrowserRouter([
   { path: '/maskot', element: <MascotScreen /> },
 ])
 
+void refreshInfo()
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <LicenseGate>
+      <RouterProvider router={router} />
+    </LicenseGate>
   </StrictMode>,
 )

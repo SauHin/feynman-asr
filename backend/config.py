@@ -1,4 +1,6 @@
 """Semua parameter backend. API key hanya dari .env, tidak pernah di sini."""
+import os
+import sys
 from pathlib import Path
 
 # ASR (faster-whisper). Nama model bisa alias bawaan faster-whisper atau repo
@@ -88,3 +90,23 @@ FT_MIN_GAP_S = 0.15
 FT_FLAG_WER = 0.15
 # Audio yang disisakan sebelum kata pertama dan sesudah kata terakhir rekaman.
 FT_EDGE_PAD_S = 0.3
+
+# Aplikasi unduhan Empur.exe (backend/empur.py, packaging/empur.spec). PyInstaller mengisi sys.frozen, jadi nilai di
+# bawah hanya berubah di exe. Di dev, aplikasi dan eksperimen tetap memakai nilai di atas.
+PACKAGED = getattr(sys, "frozen", False)
+# Port tetap, karena izin mic dan penyimpanan browser terikat pada origin, termasuk port.
+APP_PORT = 8000
+# Build frontend yang dilayani backend. Di exe, file data PyInstaller ada di sys._MEIPASS.
+FRONTEND_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1])) / "frontend" / "dist"
+# Cloudflare Worker (proxy/) yang menyimpan kunci Gemini dan daftar langganan. Diisi setelah deploy (proxy/README.md).
+WORKER_URL = ""
+# Langganan: kode lisensi pembeli disimpan di laptopnya dan dicek ke Worker (backend/license.py).
+LICENSE_REQUIRED = PACKAGED
+LICENSE_FILE = Path(os.environ.get("APPDATA", Path.home())) / "Empur" / "lisensi.json"
+LICENSE_TIMEOUT_S = 10.0
+# Di exe, Gemini dipanggil lewat Worker, jadi kunci Gemini tidak ikut di dalam exe.
+GEMINI_PROXY_URL = WORKER_URL if PACKAGED else None
+if PACKAGED:
+    # CTranslate2 memilih GPU kalau ada. Kalau GPU gagal dipakai, load_whisper pindah ke CPU (lambat, limitasi).
+    ASR_DEVICE = ASR_COMPUTE_TYPE = "auto"
+    SESSION_SAVE = False  # suara pembeli tidak disimpan

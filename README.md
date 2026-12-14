@@ -91,6 +91,23 @@ Pilot ini hanya memakai satu rekaman dan satu pembicara. *Latency streaming* bel
 - [x] *Checklist* konsep live dengan dua status, belum dan dibahas, serta *hotwords* dari daftar konsep
 - [ ] Eksperimen resmi dan user testing dengan minimal 5 user
 
+## Unduh
+
+Empur versi unduhan berjalan di Windows 10 dan 11 (64-bit), dengan langganan bulanan. Kode langganan dikirim setelah pembayaran masuk.
+
+1. Unduh zip Empur dari halaman [Releases](https://github.com/SauHin/feynman-asr/releases), lalu ekstrak.
+2. Buka `Empur.exe`. Kalau Windows menampilkan "Windows protected your PC", klik "More info", lalu "Run anyway". Peringatan ini muncul karena exe belum punya tanda tangan digital.
+3. Tunggu sampai browser terbuka. Pemakaian pertama mengunduh model suara sekitar 1,6 GB.
+4. Masukkan kode langgananmu.
+
+Biarkan jendela konsol terbuka selama memakai Empur. Tutup jendela itu untuk keluar.
+
+Syarat:
+
+- GPU NVIDIA disarankan. Tanpa GPU NVIDIA, Empur tetap jalan di CPU, tetapi transkrip live terlambat 10–40 detik.
+- Ruang kosong sekitar 3 GB: 1,2 GB untuk aplikasi dan 1,6 GB untuk model.
+- Internet, untuk unduhan model pertama, cek langganan, dan feedback Gemini.
+
 ## Setup
 
 Requirements: GPU NVIDIA, Python 3.12, dan Node.js. CUDA Toolkit tidak perlu diinstal, karena cuBLAS ikut terpasang lewat pip. Perintah di bawah untuk Windows dengan Git Bash.
@@ -119,7 +136,17 @@ Testing:
 ```bash
 backend/.venv/Scripts/python -m pytest backend eval finetune
 npm --prefix frontend test
+node --test proxy/*.test.mjs
 ```
+
+Build `Empur.exe`. Isi dulu `WORKER_URL` di `backend/config.py` dengan URL Worker dari `proxy/README.md`.
+
+```bash
+npm --prefix frontend run build
+backend/.venv/Scripts/pyinstaller packaging/empur.spec --noconfirm --distpath packaging/dist --workpath packaging/build
+```
+
+Hasilnya ada di `packaging/dist/Empur`. Zip folder itu, lalu unggah ke GitHub Releases.
 
 ## Struktur folder
 

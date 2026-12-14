@@ -16,6 +16,7 @@ from google.genai import errors, types
 from pydantic import BaseModel, Field, ValidationError
 
 import config
+import license
 
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
@@ -240,14 +241,22 @@ def analyze(s: Session) -> Feedback:
 
 def generate(contents: str, schema: type[T]) -> T:
     """Satu panggilan Gemini dengan output JSON sesuai schema, dicoba ulang dengan backoff."""
-    key = os.environ.get("GEMINI_API_KEY")
-    if not key:
-        raise GeminiError("GEMINI_API_KEY belum diisi di .env")
+    if config.GEMINI_PROXY_URL:
+        # Versi exe: kunci Gemini ada di Worker (proxy/), yang juga mengecek kode langganan di header. Kunci di sini
+        # hanya pengisi, supaya GEMINI_API_KEY milik user tidak pernah terkirim ke Worker.
+        key = "empur"
+        proxy = {"base_url": config.GEMINI_PROXY_URL, "headers": {license.HEADER: license.load() or ""}}
+    else:
+        key = os.environ.get("GEMINI_API_KEY")
+        if not key:
+            raise GeminiError("GEMINI_API_KEY belum diisi di .env")
+        proxy = {}
     client = genai.Client(
         api_key=key,
         http_options=types.HttpOptions(
             timeout=int(config.GEMINI_TIMEOUT_S * 1000),
             retry_options=types.HttpRetryOptions(attempts=1),  # percobaan ulang diatur di bawah, bukan oleh SDK
+            **proxy,
         ),
     )
     settings = types.GenerateContentConfig(

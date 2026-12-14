@@ -6,6 +6,8 @@ nvidia-cublas-cu12==12.9.2.10
 fastapi==0.143.0
 uvicorn[standard]==0.54.0
 pytest==9.1.1
+# Build Empur.exe (packaging/empur.spec, langkah build di README)
+pyinstaller==6.22.3
 # WER dan CER untuk eval/metrics.py
 jiwer==4.0.0
 # Analisis isi dengan Gemini (analysis/gemini.py). Versi ini membatasi websockets di bawah 17.

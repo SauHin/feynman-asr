@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { EmpurMenu, segment, ThemeToggle } from '../components/app-bar'
-import { CloseIcon, FillerIcon, PauseIcon, SpeedIcon } from '../components/chalk'
+import { ClockIcon, CloseIcon, FillerIcon, PauseIcon, SpeedIcon } from '../components/chalk'
 import { Kapur } from '../components/kapur'
 import { PauseChip, StatusIcon } from '../components/marks'
+import { useAppInfo } from '../lib/app-info'
 import { clock, decimal, LIVE_MARK, MARK_LABEL, type LiveStatus } from '../lib/format'
 import { KAPUR_HAND, KAPUR_TIP, kapurSays, useKapurPrefs } from '../lib/kapur'
 import { initialLiveState, liveReducer, type LiveState } from '../lib/live-state'
@@ -490,6 +491,7 @@ function Footer({
   onStart: () => void
   onStop: () => void
 }) {
+  const device = useAppInfo()?.device
   return (
     // Di layar sempit, footer baru menempel di bawah setelah sesi mulai. Sebelum itu ia mengalir di akhir
     // halaman, supaya teks privasinya tidak menutupi separuh layar.
@@ -501,13 +503,21 @@ function Footer({
           {error}
         </p>
       ) : !started ? (
-        <p className="mr-auto max-w-[56rem] text-sm leading-relaxed text-ink-3">
-          Suaramu diproses di laptop ini. Setelah selesai, transkrip, konsep, angka, dan materimu dikirim ke Gemini
-          buat bikin feedback. Gemini versi gratis bisa memakai data itu.{' '}
-          {mode === 'contoh'
-            ? 'Untuk sekarang, aplikasi memutar sesi contoh sekitar 90 detik.'
-            : sample && 'Agendanya masih contoh. Pilih topik dulu biar agendanya punyamu.'}
-        </p>
+        <div className="mr-auto flex max-w-[56rem] flex-col gap-1.5 text-sm leading-relaxed">
+          {mode === 'mic' && device === 'cpu' && (
+            <p className="flex items-start gap-2 font-medium">
+              <ClockIcon className="size-5 shrink-0" />
+              Laptop ini nggak punya GPU NVIDIA, jadi transkrip live bakal telat sekitar 10–40 detik.
+            </p>
+          )}
+          <p className="text-ink-3">
+            Suaramu diproses di laptop ini. Setelah selesai, transkrip, konsep, angka, dan materimu dikirim ke Gemini
+            buat bikin feedback. Gemini versi gratis bisa memakai data itu.{' '}
+            {mode === 'contoh'
+              ? 'Untuk sekarang, aplikasi memutar sesi contoh sekitar 90 detik.'
+              : sample && 'Agendanya masih contoh. Pilih topik dulu biar agendanya punyamu.'}
+          </p>
+        </div>
       ) : (
         <dl className="mr-auto flex gap-2 md:gap-3">
           <Stat icon={<SpeedIcon className="size-5" />} value={state.wpm} label="kata/menit" />
@@ -579,7 +589,7 @@ function SourceToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => v
 
 // Pesan saat sesi mode mic gagal dimulai. DOMException datang dari mic, Error biasa dari koneksi server.
 function startError(err: unknown) {
-  if (!(err instanceof DOMException)) return 'Server ASR belum nyala. Jalankan backend dulu, terus coba lagi.'
+  if (!(err instanceof DOMException)) return 'Empur di laptop ini belum jalan. Buka lagi Empur.exe, terus coba lagi.'
   if (err.name === 'NotAllowedError') return 'Izin mikrofon ditolak. Izinkan dulu di browser, terus coba lagi.'
   if (err.name === 'NotFoundError') return 'Mikrofon nggak ketemu. Sambungkan mic dulu, terus coba lagi.'
   return 'Mikrofon nggak bisa dipakai di browser ini. Coba pakai Chrome.'

@@ -34,7 +34,7 @@ Jalankan semua perintah di folder `proxy/`.
    npx wrangler deploy
    ```
 
-   Alamat Worker muncul di akhir, misalnya `https://empur-proxy.<subdomain>.workers.dev`. Isi alamat ini ke `GEMINI_PROXY_URL` di `backend/config.py`, tanpa garis miring di akhir.
+   Alamat Worker muncul di akhir, misalnya `https://empur-proxy.<subdomain>.workers.dev`. Isi alamat ini ke `WORKER_URL` di `backend/config.py`, tanpa garis miring di akhir.
 
 4. Simpan kunci Gemini sebagai *secret*. Ketik kuncinya saat diminta. Kunci hanya tersimpan di Cloudflare, tidak di file mana pun.
 

@@ -18,9 +18,12 @@ from datetime import datetime
 from typing import Annotated
 
 import numpy as np
-from fastapi import FastAPI, Form, HTTPException, UploadFile, WebSocket
+from fastapi import Body, FastAPI, Form, HTTPException, UploadFile, WebSocket
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 import config
+import license
 import materials
 import sessions
 from analysis import gemini
@@ -106,6 +109,22 @@ def feedback(session: FeedbackRequest) -> gemini.Feedback:
     keep_feedback(session.session_id, record | {"duration_s": round(time.perf_counter() - t, 1),
                                                 "feedback": fb.model_dump()})
     return fb
+
+
+@app.get("/api/info")
+def info() -> dict:
+    """Device Whisper untuk peringatan CPU, dan status langganan untuk layar lisensi (null di dev). Langganan dicek
+    ulang ke Worker setiap kali, supaya langganan yang habis langsung terlihat."""
+    return {"device": getattr(app.state.transcribe, "device", None), "lisensi": license.status()}
+
+
+@app.post("/api/lisensi")
+def activate(kode: Annotated[str, Body(embed=True, min_length=1, max_length=64)]) -> dict:
+    """Kode dari layar lisensi. Selalu 200 dengan statusnya, dan kode hanya disimpan kalau aktif."""
+    result = license.check(kode.strip())
+    if result["status"] == "aktif":
+        license.save(kode.strip())
+    return result
 
 
 @app.websocket("/ws/transcribe")
@@ -257,3 +276,22 @@ async def transcribe(ws: WebSocket) -> None:
                 "concepts": [c.model_dump() for c in concepts],
                 "messages": [[round(t - t0, 3), m] for t, m in sent],
             })
+
+
+class FrontendFiles(StaticFiles):
+    """Build frontend untuk exe. Path react-router seperti /setup bukan file, jadi 404 dijawab dengan index.html,
+    supaya halaman tetap terbuka saat di-reload."""
+
+    async def get_response(self, path: str, scope):
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as e:
+            if e.status_code != 404:
+                raise
+            return await super().get_response("index.html", scope)
+
+
+# Dipasang paling akhir, supaya /api dan /ws tetap ke route di atas. frontend/dist tidak di-commit, dan di dev
+# frontend dilayani Vite, jadi mount hanya dilakukan kalau build-nya ada.
+if config.FRONTEND_DIR.is_dir():
+    app.mount("/", FrontendFiles(directory=config.FRONTEND_DIR, html=True), name="frontend")

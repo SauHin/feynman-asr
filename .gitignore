@@ -16,3 +16,6 @@ finetune/data/
 eval/runs/
 # Model hasil fine-tuning terlalu besar untuk git, simpan di Google Drive
 finetune/models/
+# Output PyInstaller untuk Empur.exe (packaging/empur.spec)
+packaging/build/
+packaging/dist/

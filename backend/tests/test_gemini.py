@@ -145,3 +145,18 @@ def test_concepts_endpoint_explains_failures(client, monkeypatch, data, files, s
     monkeypatch.setattr(gemini, "extract_concepts", fail)
     r = client.post("/api/concepts", data={"topic": "Backprop", **data}, files=files)
     assert r.status_code == status and message in r.json()["detail"]
+
+
+def test_proxy_mode_sends_license_and_never_the_users_key(monkeypatch, tmp_path):
+    fake_gemini(monkeypatch, REPLY)  # juga mengisi GEMINI_API_KEY milik user
+    clients = []
+    fake_client = gemini.genai.Client
+    monkeypatch.setattr(gemini.genai, "Client", lambda **kw: clients.append(kw) or fake_client(**kw))
+    monkeypatch.setattr(config, "GEMINI_PROXY_URL", "https://worker.test")
+    monkeypatch.setattr(config, "LICENSE_FILE", tmp_path / "lisensi.json")
+    gemini.license.save("EMPUR-AAAA")
+    gemini.analyze(session())
+    options = clients[0]["http_options"]
+    assert clients[0]["api_key"] != "tes"
+    assert options.base_url == "https://worker.test"
+    assert options.headers == {"x-empur-lisensi": "EMPUR-AAAA"}

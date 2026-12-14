@@ -30,7 +30,8 @@ Semua keputusan arsitektur sudah final, termasuk izin Gemini dari Pak Hidayat.
 | Checklist konsep live | Dua status: belum dan dibahas (nama atau alias disebut, fuzzy match). Kualitas penjelasan dinilai Gemini setelah sesi | Final, diubah 17 Oktober 2026 |
 | Uji noise terkontrol (E4) | Dibatalkan, karena rekaman ambient noise terlalu mahal. Pengaruh kondisi input hanya diuji lewat jenis mic (E3) | Final, 18 Oktober 2026 |
 | Bahasa | Bahasa Indonesia dengan istilah CS dalam bahasa Inggris (code-switching alami) | Final |
-| Deployment | Lokal di laptop (RTX 3050 6 GB); deploy publik di luar scope | Final |
+| Deployment | Eksperimen dan user testing tetap lokal di laptop (RTX 3050 6 GB). Untuk launch, Empur dibagikan sebagai zip berisi `Empur.exe`, dan Whisper jalan di laptop pembeli. Gemini dipanggil lewat Cloudflare Worker yang menyimpan kunci dan daftar langganan (bagian 5.1) | Diubah 5 Desember 2026. Dosen meminta launch seperti produk sungguhan. Hosting GPU berbayar butuh kartu kredit, dan laptop tidak bisa menyala terus. Dikerjakan di branch `feat/launch-unduhan`, jadi aplikasi untuk user testing tidak berubah |
+| Akses dan harga | Langganan bulanan dengan kode lisensi, tanpa akun. Kode mati sendiri setelah tanggal habis. Pembayaran manual lewat transfer atau QRIS | Final, 5 Desember 2026 |
 | Frontend | React + Vite + TypeScript + Tailwind; target kualitas produk, bukan sekadar berjalan | Final |
 
 Pesan untuk Pak Hidayat (kirim tertulis, simpan jawabannya sebagai bukti):
@@ -151,6 +152,19 @@ Aliran data kunci: audio tidak pernah keluar dari laptop. Gemini hanya menerima 
 | Evaluasi | jiwer (WER/CER), skrip replay audio, pandas, matplotlib | Metrik standar dan reproducible |
 
 Semua parameter penting (nama model, compute type, ukuran chunk, bahasa, threshold similarity, nama model Gemini) diletakkan di satu file konfigurasi, bukan hardcode.
+
+### 5.1 Versi unduhan untuk launch
+
+Versi unduhan memakai kode yang sama. Perbedaannya hanya aktif saat backend jalan sebagai exe (`config.PACKAGED`), jadi mode dev dan eksperimen tidak berubah.
+
+- **Bentuk.** PyInstaller onedir (`packaging/empur.spec`, sekitar 1,2 GB) dengan jendela konsol. `backend/empur.py` menjalankan server di `127.0.0.1:8000`, lalu membuka browser setelah model siap. Port tetap, karena izin mic dan penyimpanan browser terikat pada port.
+- **Frontend.** Backend melayani build frontend. Path seperti `/setup` dijawab dengan `index.html`, jadi halaman bisa di-reload.
+- **Model.** `large-v3-turbo` diunduh dari Hugging Face saat pertama jalan (sekitar 1,6 GB). CTranslate2 memilih GPU sendiri. Kalau GPU gagal dipakai, misalnya VRAM kurang, Whisper pindah ke CPU dan UI memberi peringatan.
+- **Langganan.** Pembeli memasukkan kode sekali. Backend mengecek kode ke Worker saat aplikasi dibuka dan setiap kali layar Setup dibuka. Worker memakai jam server, jadi mengubah jam laptop tidak berpengaruh.
+- **Gemini.** Kunci tidak ikut di exe. Panggilan Gemini lewat Worker dengan kode langganan di header, dan Worker menolak kode yang tidak aktif.
+- **Data.** Suara pembeli tidak disimpan (`SESSION_SAVE` mati). Suara diproses di laptop pembeli, dan hanya teks yang dikirim ke Gemini.
+
+Batasannya: orang yang membongkar exe bisa melewati layar lisensi dan memakai Whisper lokal. Bagian Gemini tetap terkunci, karena dicek di Worker.
 
 ## 6. Pipeline ASR real-time
 
@@ -587,6 +601,10 @@ Risiko terbesar adalah perubahan scope dari dosen dan kualitas pengenalan istila
 | Rekrutmen peserta sulit | Kurang dari 5 user | Rekrut 6–8 dari jaringan mentoring, jadwalkan lebih awal, sesi maksimal 40 menit. |
 | Transkripsi manual memakan waktu | Eksperimen tertunda | Utamakan set A (label otomatis); set B cukup untuk subset yang dianalisis mendalam. |
 | Scope creep | Laporan tidak selesai | Patuhi tabel prioritas di bagian 4; tidak ada fitur baru setelah user testing dimulai. |
+| Laptop pembeli tanpa GPU NVIDIA | Transkrip live terlambat 10–40 detik | Dicatat sebagai limitasi, dan UI memberi peringatan sebelum Start. Diukur 4 Desember 2026 di Ryzen 7 8845HS dengan 8 thread: confirmed p90 34–44 detik. |
+| SmartScreen memperingatkan exe tanpa tanda tangan digital | Pembeli ragu membuka aplikasi | Panduan "More info" lalu "Run anyway" di README. Sertifikat tanda tangan berbayar, jadi di luar scope. |
+| Kode langganan disebar | Orang lain ikut memakai kuota Gemini | Kode bisa dicabut dari Worker. Whisper lokal tetap bisa dipakai orang yang membongkar exe, tetapi Gemini terkunci. |
+| Satu kunci Gemini gratis untuk semua pembeli | Error 429 saat dipakai bersamaan | Retry dan feedback lokal yang sudah ada. Pindah ke tier berbayar kalau pembeli bertambah. |
 
 ## 13. Pemetaan ke rubrik, laporan, dan AI usage
 

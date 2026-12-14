@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { AppBar } from '../components/app-bar'
 import { CloudIcon, PencilIcon, PlusIcon, RetryIcon, TrashIcon } from '../components/chalk'
 import { Kapur } from '../components/kapur'
+import { refreshInfo } from '../lib/app-info'
 import { ConceptError, requestConcepts, type ConceptRequest } from '../lib/concepts-request'
 import type { KapurMood } from '../lib/kapur'
 import { formatPages, parsePages } from '../lib/pages'
@@ -60,7 +61,7 @@ function toRequest(topic: string, m: Material): ConceptRequest {
 const FAILURE: Record<ConceptError['kind'], [string, string]> = {
   material: ['Hmm, materinya nggak bisa aku pakai.', 'Coba file lain, atau tempel teksnya aja.'],
   gemini: ['Yah, Gemini lagi nggak bisa dipakai.', 'Tunggu sebentar terus coba lagi, atau tulis konsepnya sendiri.'],
-  server: ['Server lokalnya belum nyala.', 'Jalankan backend dulu terus coba lagi, atau tulis konsepnya sendiri.'],
+  server: ['Empur di laptop ini belum jalan.', 'Buka lagi Empur.exe terus coba lagi, atau tulis konsepnya sendiri.'],
 }
 
 // Setup sebagai alur satu pertanyaan per langkah, seperti onboarding Brilliant: bilah kemajuan di atas,
@@ -75,6 +76,11 @@ export default function SetupScreen() {
   const [editing, setEditing] = useState<string | null>(null)
   const [request, setRequest] = useState<{ req: ConceptRequest; attempt: number } | null>(null)
   const [failure, setFailure] = useState<ConceptError | null>(null)
+
+  // Sesi baru dimulai di sini, jadi langganan dicek ulang. Kalau sudah habis, layar lisensi muncul (versi exe).
+  useEffect(() => {
+    void refreshInfo()
+  }, [])
 
   useEffect(() => {
     if (step !== 'extracting' || !request) return

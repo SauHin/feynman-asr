@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 import app as app_module
 import config
+import license
 from analysis import gemini
 from asr.streaming import Word
 
@@ -210,3 +211,39 @@ def test_every_feedback_attempt_is_recorded_to_its_session(monkeypatch, session_
     lines = [json.loads(x) for x in (session_dir / f"{sid}.feedback.jsonl").read_text(encoding="utf-8").splitlines()]
     assert [("error" in x, "feedback" in x) for x in lines] == [(True, False), (False, True)]
     assert lines[0]["request"]["transcript"] == "jadi chain rule itu" and "session_id" not in lines[0]["request"]
+
+
+def test_info_reports_device_and_no_license_in_dev(monkeypatch):
+    def whisper():
+        def transcribe(audio, prompt, hotwords):
+            return []
+        transcribe.device = "cpu"
+        return transcribe
+
+    monkeypatch.setattr(app_module, "load_whisper", whisper)
+    with TestClient(app_module.app) as client:
+        assert client.get("/api/info").json() == {"device": "cpu", "lisensi": None}
+
+
+def test_license_code_is_saved_only_when_active(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "LICENSE_REQUIRED", True)
+    monkeypatch.setattr(config, "LICENSE_FILE", tmp_path / "lisensi.json")
+    answers = {"EMPUR-AKTIF": {"status": "aktif", "sampai": "2027-01-05"},
+               "EMPUR-HABIS": {"status": "habis", "sampai": "2026-11-30"}}
+    monkeypatch.setattr(license, "check", lambda code: answers[code])
+    monkeypatch.setattr(app_module, "load_whisper", lambda: None)
+    with TestClient(app_module.app) as client:
+        assert client.post("/api/lisensi", json={"kode": " EMPUR-HABIS "}).json() == answers["EMPUR-HABIS"]
+        assert client.get("/api/info").json()["lisensi"] == {"status": "belum", "sampai": None}
+        assert client.post("/api/lisensi", json={"kode": "EMPUR-AKTIF"}).json() == answers["EMPUR-AKTIF"]
+        assert client.get("/api/info").json()["lisensi"] == answers["EMPUR-AKTIF"]
+    assert license.load() == "EMPUR-AKTIF"
+
+
+def test_frontend_routes_fall_back_to_index(tmp_path):
+    (tmp_path / "index.html").write_text("<div id=root></div>", encoding="utf-8")
+    (tmp_path / "logo.svg").write_text("<svg/>", encoding="utf-8")
+    client = TestClient(app_module.FrontendFiles(directory=tmp_path, html=True))
+    assert client.get("/").text == "<div id=root></div>"
+    assert client.get("/setup").text == "<div id=root></div>"  # route react-router, bukan file
+    assert client.get("/logo.svg").text == "<svg/>"

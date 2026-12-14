@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 import config
+from asr import streaming
 from asr.streaming import StreamingTranscriber, Word, hotwords, to_words
 
 SECOND = np.zeros(config.SAMPLE_RATE, dtype=np.float32)
@@ -80,3 +81,32 @@ def test_hotwords_are_unique_and_reach_every_inference():
     st.process()
     st.finish()
     assert seen == ["Chain rule", "Chain rule"]
+
+
+class FakeModel:
+    """WhisperModel palsu: device "auto" mendapat GPU yang gagal saat inference pertama, seperti cuBLAS yang hilang."""
+
+    def __init__(self, name, device, compute_type):
+        self.model = SimpleNamespace(device="cuda" if device == "auto" else device)
+
+    def transcribe(self, audio, **kwargs):
+        if self.model.device == "cuda":
+            raise RuntimeError("Library cublas64_12.dll is not found or cannot be loaded")
+        return iter([]), None
+
+
+def test_auto_device_falls_back_to_cpu_when_gpu_fails(monkeypatch):
+    monkeypatch.setattr(streaming, "WhisperModel", FakeModel)
+    monkeypatch.setattr(config, "ASR_DEVICE", "auto")
+    assert streaming.load_whisper().device == "cpu"
+
+
+def test_fixed_device_keeps_gpu_errors_visible(monkeypatch):
+    # Run eksperimen memakai device tetap, jadi error GPU tidak boleh diam-diam diganti CPU.
+    def broken(name, device, compute_type):
+        raise RuntimeError("CUDA failed with error out of memory")
+
+    monkeypatch.setattr(streaming, "WhisperModel", broken)
+    monkeypatch.setattr(config, "ASR_DEVICE", "cuda")
+    with pytest.raises(RuntimeError):
+        streaming.load_whisper()
