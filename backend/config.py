@@ -103,7 +103,7 @@ APP_PORT = 8000
 # Build frontend yang dilayani backend. Di exe, file data PyInstaller ada di sys._MEIPASS.
 FRONTEND_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1])) / "frontend" / "dist"
 # Cloudflare Worker (proxy/) yang menyimpan kunci Gemini dan daftar langganan. Cara deploy ada di proxy/README.md.
-WORKER_URL = "https://empur-proxy.jonathandavin2605.workers.dev"
+WORKER_URL = "https://empur-proxy.empur-app.workers.dev"
 # Langganan: kode lisensi pembeli disimpan di laptopnya dan dicek ke Worker (backend/license.py).
 LICENSE_REQUIRED = PACKAGED
 LICENSE_FILE = Path(os.environ.get("APPDATA", Path.home())) / "Empur" / "lisensi.json"
